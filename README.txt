@@ -1,6 +1,6 @@
-CIRCUIT MASTER — BUILD 0.2.0
+CIRCUIT MASTER — BUILD 0.3.0
 
-This is the first playable prototype for the offline Android PWA.
+This is the first campaign-progression build for the offline Android PWA.
 
 FILES
 - index.html             Game interface and prototype logic
@@ -26,7 +26,7 @@ UPDATING
 - When changing app-shell files in a later release, increment CACHE_NAME in sw.js.
 - Keep the same Local Storage key unless a deliberate save migration is implemented.
 
-PROTOTYPE NOTES
+BUILD NOTES
 - This build demonstrates the visual direction, tap-to-rotate interaction,
   live electrical connection feedback, restart, a basic hint placeholder,
   a completion screen, local coin persistence and PWA installation plumbing.
@@ -37,3 +37,4 @@ PROTOTYPE NOTES
 
 
 V0.2.0 UI refinement: gameplay-first compact HUD, larger visual emphasis on the circuit board, reduced decorative information, compact bulb progress, and equal-sized grid cells. Core puzzle interactions remain unchanged.
+\n\nV0.3.0 CAMPAIGN: levels 1–5 are playable. Complete a level and tap Next level. Tap the campaign pill at the top to open the map. Progress and rewards are stored locally.\n

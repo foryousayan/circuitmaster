@@ -24,7 +24,8 @@
     .overlay{position:fixed;inset:0;background:#020912d9;display:none;place-items:center;padding:22px;z-index:5;backdrop-filter:blur(8px)}.overlay.show{display:grid}.modal{width:min(100%,390px);background:linear-gradient(145deg,#173248,#0a1926);border:1px solid #3a6276;border-radius:20px;padding:22px;text-align:center;box-shadow:0 25px 90px #000b}.modal .big{font-size:36px;margin-bottom:5px}.modal h3{margin:0 0 8px;font-size:22px}.modal p{color:#a8c0ce;font-size:13px;line-height:1.5}.modal .btn{width:100%;margin-top:8px}.foot{display:flex;justify-content:space-between;color:#668194;font-size:10px;padding:0 3px 10px}
     @media(min-width:520px){.app{padding-left:22px;padding-right:22px}.board{gap:8px}.cell{border-radius:13px}.board-shell{padding:16px}.intro h2{font-size:27px}}
     @media(orientation:landscape) and (max-height:560px){.app{width:min(100%,900px);display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);grid-template-rows:auto auto 1fr auto;gap:8px;padding-top:8px}.app header{grid-column:1/-1;padding:2px}.intro{grid-column:1}.stats{grid-column:1}.board-shell{grid-column:2;grid-row:2/5;align-self:center}.board{max-height:calc(100dvh - 115px);max-width:calc(100dvh - 115px)}.progress,.actions,.hint-row,.message{grid-column:1}.foot{grid-column:1/-1}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    .pill{font:inherit;cursor:pointer}.map-modal{max-height:88dvh;overflow:auto}.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.map-node{min-height:58px;border:1px solid #2a4b60;border-radius:11px;background:#102437;color:#e8f7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.map-node b{font-size:15px}.map-node small{font-size:9px;color:#f2c979;letter-spacing:1px}.map-node.current{border-color:#45e6f7;box-shadow:0 0 14px #39d9f244}.map-node.locked{opacity:.35}.map-node:disabled{cursor:default}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
       /* V0.2.0: gameplay-first, compact HUD */
     header{padding:5px 2px 0;min-height:34px}
     .brand{gap:8px}.logo{width:29px;height:29px;border-radius:9px}.logo svg{width:20px}
@@ -51,7 +52,8 @@
     @media(max-height:760px) and (orientation:portrait){.app{gap:7px;padding-top:4px}.board-shell{padding:7px}.board{max-width:min(100%,calc(100dvh - 260px))}.cell{border-radius:7px}}
     @media(min-width:520px){.app{padding-left:18px;padding-right:18px}.board{gap:7px}.cell{border-radius:11px}.board-shell{padding:12px}.intro h2{font-size:21px}}
     @media(orientation:landscape) and (max-height:560px){.app{width:min(100%,900px);display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);grid-template-rows:auto auto 1fr auto;gap:7px;padding-top:5px}.app header{grid-column:1/-1;padding:2px}.intro{grid-column:1}.stats{grid-column:1}.board-shell{grid-column:2;grid-row:2/5;align-self:center}.board{max-height:calc(100dvh - 100px);max-width:calc(100dvh - 100px)}.progress,.actions,.hint-row,.message{grid-column:1}.foot{grid-column:1/-1}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    .pill{font:inherit;cursor:pointer}.map-modal{max-height:88dvh;overflow:auto}.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.map-node{min-height:58px;border:1px solid #2a4b60;border-radius:11px;background:#102437;color:#e8f7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.map-node b{font-size:15px}.map-node small{font-size:9px;color:#f2c979;letter-spacing:1px}.map-node.current{border-color:#45e6f7;box-shadow:0 0 14px #39d9f244}.map-node.locked{opacity:.35}.map-node:disabled{cursor:default}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 </style>
 </head>
@@ -59,9 +61,9 @@
 <div class="app">
   <header>
     <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M5 16h8m6 0h8M16 5v8m0 6v8" stroke="#45def5" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="4" fill="#d89a55" stroke="#ffe0a8" stroke-width="1.5"/><circle cx="5" cy="16" r="2" fill="#45def5"/><circle cx="27" cy="16" r="2" fill="#45def5"/><circle cx="16" cy="5" r="2" fill="#45def5"/><circle cx="16" cy="27" r="2" fill="#45def5"/></svg></div><div><h1>CIRCUIT MASTER</h1><small>CONNECT • POWER • SOLVE</small></div></div>
-    <div class="pill" id="modeLabel">CAMPAIGN · 01 / 20</div>
+    <button class="pill" id="levelPill" type="button">CAMPAIGN · 01 / 20</button>
   </header>
-  <section class="intro"><div><div class="eyebrow">LEVEL 01</div><h2>Restore the circuit</h2><p>Rotate the tiles. Power every destination.</p></div><div class="pill" id="coinPill">◈ 0</div></section>
+  <section class="intro"><div><div class="eyebrow" id="levelLabel">LEVEL 01</div><h2>Restore the circuit</h2><p>Rotate the tiles. Power every destination.</p></div><div class="pill" id="coinPill">◈ 0</div></section>
   <section class="stats"><div class="stat"><span>Rotations</span><strong id="moves">0</strong></div><div class="stat"><span>Optimal</span><strong id="optimal">8</strong></div><div class="stat"><span>Best</span><strong id="best">—</strong></div></section>
   <section class="board-shell"><div class="board-top"><b>POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05</b><span id="boardState">AWAITING CONNECTION</span></div><div class="board" id="board" aria-label="Circuit puzzle board"></div><div class="legend"><span><i class="source"></i>Power source</span><span><i class="on"></i>Powered path</span><span><i class="off"></i>Unpowered</span></div></section>
   <section class="progress"><div class="progress-head"><span>Bulbs powered</span><strong id="bulbCount">0 / 1</strong></div><div class="bar"><i id="bulbBar"></i></div></section>
@@ -69,6 +71,7 @@
   <div class="hint-row"><span>Tap a wire to rotate 90° clockwise.</span><b id="hintCount">Hints: 0</b></div>
   <div class="message" id="message" aria-live="polite">Connect the battery to the bulb.</div>
 </div>
+<div class="overlay" id="mapOverlay"><div class="modal map-modal"><div class="eyebrow">CAMPAIGN PROGRESS</div><h3>Choose a circuit</h3><p>Complete levels in sequence. Your stars and best rotations are saved on this device.</p><div class="map-grid" id="mapGrid"></div><button class="btn" id="mapClose">Back to puzzle</button></div></div>
 <div class="overlay" id="completeOverlay"><div class="modal"><div class="big">✦</div><div class="eyebrow">CIRCUIT RESTORED</div><h3>Power restored!</h3><p id="resultText">You connected the circuit.</p><button class="btn primary" id="continueBtn">Continue</button><button class="btn" id="closeResultBtn">View board</button></div></div>
 <script>
 (()=>{
@@ -78,15 +81,53 @@
   const VECTORS={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
   const OPP={N:'S',E:'W',S:'N',W:'E'};
   const BASE={straight:['E','W'],corner:['N','E'],tee:['N','E','W'],cross:['N','E','S','W']};
-  const puzzle={rows:5,cols:5,optimal:8,source:{r:2,c:0,port:'E'},bulbs:[{r:2,c:4,port:'W'}],tiles:[
-    {r:2,c:1,type:'corner',rot:0}, {r:1,c:1,type:'straight',rot:1}, {r:1,c:2,type:'corner',rot:2},
-    {r:2,c:2,type:'straight',rot:0}, {r:3,c:1,type:'corner',rot:2}, {r:3,c:2,type:'straight',rot:1},
-    {r:3,c:3,type:'corner',rot:1}, {r:2,c:3,type:'corner',rot:0}
-  ]};
-  let state={tiles:[],moves:0,hints:0,coins:0,complete:false,powered:new Set(),bulbsPowered:0,selected:null,justRotated:null};
-  const saveKey='circuit-master-save-v1';
-  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;}catch(e){state.coins=0;}}
-  function persist(){try{localStorage.setItem(saveKey,JSON.stringify({coins:state.coins,version:1}));}catch(e){}}
+  const LEVEL_PATHS=[
+    null,
+    [[2,0],[2,1],[2,2],[2,3],[2,4]],
+    [[2,0],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4]],
+    [[4,0],[4,1],[3,1],[3,2],[2,2],[2,3],[1,3],[1,4],[2,4]],
+    [[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[2,4]],
+    [[2,0],[2,1],[1,1],[1,2],[1,3],[2,3],[3,3],[3,4],[2,4]]
+  ];
+  const SCRAMBLES=[
+    null,
+    null,
+    [1,3,1,3,1],
+    [1,3,1,3,1,3,1],
+    [3,1,3,1,3],
+    [1,3,1,3,1,3,1]
+  ];
+  function direction(a,b){if(b[0]<a[0])return 'N';if(b[0]>a[0])return 'S';if(b[1]>a[1])return 'E';return 'W';}
+  function makePathPuzzle(level){
+    const path=LEVEL_PATHS[level],first=path[0],last=path[path.length-1];
+    const sourcePort=direction(first,path[1]),bulbPort=direction(last,path[path.length-2]);
+    const tiles=[];let optimal=0;
+    for(let i=1;i<path.length-1;i++){
+      const prev=path[i-1],cur=path[i],next=path[i+1],a=direction(cur,prev),b=direction(cur,next);
+      const type=(['N','S'].includes(a)&&['N','S'].includes(b))||(['E','W'].includes(a)&&['E','W'].includes(b))?'straight':'corner';
+      const wanted=[a,b].sort().join('');
+      let target=0;
+      for(let rot=0;rot<4;rot++)if(BASE[type].map(d=>DIRS[(DIRS.indexOf(d)+rot)%4]).sort().join('')===wanted){target=rot;break;}
+      const offset=SCRAMBLES[level][i-1],rot=(target+offset)%4;
+      optimal+=(4-offset)%4;
+      tiles.push({r:cur[0],c:cur[1],type,rot});
+    }
+    return {rows:5,cols:5,optimal,source:{r:first[0],c:first[1],port:sourcePort},bulbs:[{r:last[0],c:last[1],port:bulbPort}],tiles};
+  }
+  const LEVELS={
+    1:{rows:5,cols:5,optimal:8,source:{r:2,c:0,port:'E'},bulbs:[{r:2,c:4,port:'W'}],tiles:[
+      {r:2,c:1,type:'corner',rot:0},{r:1,c:1,type:'straight',rot:1},{r:1,c:2,type:'corner',rot:2},
+      {r:2,c:2,type:'straight',rot:0},{r:3,c:1,type:'corner',rot:2},{r:3,c:2,type:'straight',rot:1},
+      {r:3,c:3,type:'corner',rot:1},{r:2,c:3,type:'corner',rot:0}
+    ]},
+    2:makePathPuzzle(2),3:makePathPuzzle(3),4:makePathPuzzle(4),5:makePathPuzzle(5)
+  };
+  let currentLevel=1;
+  let puzzle=LEVELS[currentLevel];
+  let state={tiles:[],moves:0,hints:0,coins:0,complete:false,powered:new Set(),bulbsPowered:0,selected:null,justRotated:null,unlocked:1,stars:{},best:{}};
+  const saveKey='circuit-master-save-v2';
+  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('circuit-master-save-v1')||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;state.unlocked=Math.max(1,Math.min(5,Number(d.unlocked)||1));state.stars=d.stars&&typeof d.stars==='object'?d.stars:{};state.best=d.best&&typeof d.best==='object'?d.best:{};const legacyBest=Number(localStorage.getItem('cm-best-1'));if(Number.isFinite(legacyBest)&&legacyBest>0&&!state.best[1]){state.best[1]=legacyBest;if(legacyBest<=10){state.stars[1]=3;state.unlocked=Math.max(state.unlocked,2);}}}catch(e){state.coins=0;}}
+  function persist(){try{localStorage.setItem(saveKey,JSON.stringify({coins:state.coins,unlocked:state.unlocked,stars:state.stars,best:state.best,version:2}));}catch(e){}}
   function ports(tile){return BASE[tile.type].map(d=>DIRS[(DIRS.indexOf(d)+tile.rot)%4]);}
   function tileAt(r,c){return state.tiles.find(t=>t.r===r&&t.c===c);}
   function endpointAt(r,c){if(puzzle.source.r===r&&puzzle.source.c===c)return {kind:'source',port:puzzle.source.port};const b=puzzle.bulbs.find(x=>x.r===r&&x.c===c);return b?{kind:'bulb',port:b.port}:null;}
@@ -115,15 +156,32 @@
       else if(tile){cell.className='cell'+(on?' powered':'');cell.innerHTML=svgFor(tile.type,tile.rot,on);if(state.justRotated===key){const svg=cell.querySelector('svg');if(svg)svg.classList.add('rotating');}cell.setAttribute('aria-label',`${tile.type} wire, orientation ${tile.rot*90} degrees. Tap to rotate.`);cell.addEventListener('click',()=>rotate(tile));}
       if(state.selected===key)cell.classList.add('selected');board.appendChild(cell);
     }
-    $('moves').textContent=state.moves;$('optimal').textContent=puzzle.optimal;$('best').textContent=localStorage.getItem('cm-best-1')||'—';$('coinPill').textContent=`◈ ${state.coins}`;$('hintCount').textContent=`Hints used: ${state.hints}`;$('bulbCount').textContent=`${state.bulbsPowered} / ${puzzle.bulbs.length}`;$('bulbBar').style.width=`${100*state.bulbsPowered/puzzle.bulbs.length}%`;$('boardState').textContent=state.complete?'CIRCUIT RESTORED':state.powered.size?'PARTIALLY POWERED':'AWAITING CONNECTION';
+    $('moves').textContent=state.moves;$('optimal').textContent=puzzle.optimal;$('best').textContent=state.best[currentLevel]??'—';$('coinPill').textContent=`◈ ${state.coins}`;$('levelPill').textContent=`CAMPAIGN · ${String(currentLevel).padStart(2,'0')} / 20`;$('hintCount').textContent=`Hints used: ${state.hints}`;$('bulbCount').textContent=`${state.bulbsPowered} / ${puzzle.bulbs.length}`;$('bulbBar').style.width=`${100*state.bulbsPowered/puzzle.bulbs.length}%`;$('boardState').textContent=state.complete?'CIRCUIT RESTORED':state.powered.size?'PARTIALLY POWERED':'AWAITING CONNECTION';
   }
   function update(){const result=evaluate();state.powered=result.powered;state.bulbsPowered=result.reachedBulbs.size;render();if(result.success&&!state.complete){state.complete=true;const old=Number(localStorage.getItem('cm-best-1')||Infinity);if(state.moves<old)localStorage.setItem('cm-best-1',String(state.moves));setTimeout(()=>showComplete(),450);}else if(result.invalid){setMessage('A live connection is mismatched. Check the adjacent terminals.','warn');}else if(state.bulbsPowered){setMessage('Power is flowing. Keep connecting the circuit.','good');}else setMessage('Connect the battery to the bulb.','');}
   function rotate(tile){if(state.complete||!tile)return;const before=ports(tile).slice().sort().join('');const next=(tile.rot+1)%4;const after=ports({...tile,rot:next}).slice().sort().join('');state.selected=`${tile.r},${tile.c}`;if(before===after){tile.rot=next;render();setTimeout(()=>{state.selected=null;render();},170);return;}tile.rot=next;state.justRotated=`${tile.r},${tile.c}`;state.moves++;try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}update();setTimeout(()=>{state.selected=null;state.justRotated=null;render();},180);}
   function setMessage(t,kind){const m=$('message');m.textContent=t;m.className='message '+(kind||'');}
-  function restart(){state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');update();}
-  function showComplete(){const diff=state.moves-puzzle.optimal;const stars=state.hints>=3?1:state.hints>0?2:state.moves<=puzzle.optimal+2?3:state.moves<=puzzle.optimal+5?2:1;const reward=state.hints>=3?50:state.hints>0?80:stars===3?100:stars===2?80:50;state.coins+=reward;persist();$('coinPill').textContent=`◈ ${state.coins}`;$('resultText').textContent=`${state.moves} rotations used · ${puzzle.optimal} optimal · ${Math.max(0,diff)} above optimal. ${stars} star${stars===1?'':'s'} earned. +${reward} coins.`;$('completeOverlay').classList.add('show');}
+  function restart(){puzzle=LEVELS[currentLevel]||LEVELS[5];state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');$('levelLabel').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')}`;update();}
+  function showComplete(){
+    const diff=state.moves-puzzle.optimal;
+    const stars=state.hints>=3?1:state.hints>0?2:state.moves<=puzzle.optimal+2?3:state.moves<=puzzle.optimal+5?2:1;
+    const oldStars=Number(state.stars[currentLevel]||0),oldBest=Number(state.best[currentLevel]||Infinity);
+    const improved=stars>oldStars,firstClear=!oldStars;
+    const reward=firstClear?(stars===3?100:stars===2?80:50):improved?(stars-oldStars===1?(oldStars===1?30:20):50):0;
+    state.stars[currentLevel]=Math.max(oldStars,stars);state.best[currentLevel]=Math.min(oldBest,state.moves);
+    state.unlocked=Math.max(state.unlocked,Math.min(5,currentLevel+1));
+    state.coins+=reward;persist();$('coinPill').textContent=`◈ ${state.coins}`;
+    $('resultText').textContent=`${state.moves} rotations · ${puzzle.optimal} optimal · ${stars} stars${reward?` · +${reward} coins`: ' · No new coin reward'}.`;
+    $('continueBtn').textContent=currentLevel<5?'Next level':'Campaign map';
+    $('completeOverlay').classList.add('show');
+  }
+  function showMap(){
+    const nodes=Array.from({length:20},(_,i)=>{const n=i+1,unlocked=n<=state.unlocked,stars=Number(state.stars[n]||0);return `<button class="map-node ${n===currentLevel?'current':''} ${unlocked?'unlocked':'locked'}" data-level="${n}" ${unlocked&&LEVELS[n]?'':'disabled'}><b>${String(n).padStart(2,'0')}</b><small>${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</small></button>`;}).join('');
+    $('mapGrid').innerHTML=nodes;$('mapOverlay').classList.add('show');
+    $('mapGrid').querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.level);if(!LEVELS[n])return;currentLevel=n;$('mapOverlay').classList.remove('show');restart();}));
+  }
   function hint(){if(state.complete)return;if(state.coins<50){setMessage('Not enough coins for a hint.','warn');return;}state.coins-=50;state.hints++;persist();render();const unsolved=state.tiles.find(t=>!state.powered.has(`${t.r},${t.c}`));if(unsolved){state.selected=`${unsolved.r},${unsolved.c}`;setMessage(`Hint ${state.hints}: inspect the highlighted ${unsolved.type} tile and its neighbouring connections.`,'warn');render();}else setMessage('Follow the illuminated path toward the destination.','warn');}
-  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{ $('completeOverlay').classList.remove('show');setMessage('Prototype level complete. Campaign progression is coming in the next build.','good');});
+  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{$('completeOverlay').classList.remove('show');if(currentLevel<5){currentLevel++;restart();}else showMap();});$('levelPill').addEventListener('click',showMap);$('mapClose').addEventListener('click',()=>$('mapOverlay').classList.remove('show'));
   load();restart();
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
