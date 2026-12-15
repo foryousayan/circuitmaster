@@ -1,4 +1,4 @@
-CIRCUIT MASTER — BUILD 0.3.0
+CIRCUIT MASTER — BUILD 0.3.1
 
 This is the first campaign-progression build for the offline Android PWA.
 
@@ -38,3 +38,5 @@ BUILD NOTES
 
 V0.2.0 UI refinement: gameplay-first compact HUD, larger visual emphasis on the circuit board, reduced decorative information, compact bulb progress, and equal-sized grid cells. Core puzzle interactions remain unchanged.
 \n\nV0.3.0 CAMPAIGN: levels 1–5 are playable. Complete a level and tap Next level. Tap the campaign pill at the top to open the map. Progress and rewards are stored locally.\n
+
+V0.3.1 UI FIX: Reduced the campaign level pill typography and constrained its width so it stays compact on mobile. No gameplay or save-data changes.
