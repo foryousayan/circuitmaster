@@ -1,33 +1,22 @@
-CIRCUIT MASTER — BUILD 0.4.0
+CIRCUIT MASTER — BUILD 0.5.0
 
-This build expands the campaign and adds optional synthesized sound effects.
+This build introduces the first hexagonal campaign milestone and a continuous ambient electrical hum.
 
-FILES
-- index.html             Game interface, puzzle logic and offline sound effects
-- manifest.webmanifest   Installable PWA metadata
-- sw.js                  Offline app-shell caching
-- icon.svg               Vector app icon
-- icon-192.png           Android install icon
-- icon-512.png           High-resolution install icon
+WHAT'S NEW
+- Level 10: first hexagonal circuit board, with six connection directions and 60-degree clockwise rotation.
+- Hexagonal tile silhouettes and six-direction wire artwork.
+- Ambient low electrical hum begins after the first gameplay interaction. It subtly increases when power is flowing and fades when the app is backgrounded or sound is muted.
+- Existing sound toggle controls both effects and ambient hum.
+- Levels 1–9 remain square and retain 90-degree rotation.
+- Campaign unlock now reaches Level 10.
 
-DEPLOY TO GITHUB PAGES
+DEPLOY
 1. Replace the existing project files in your GitHub repository root.
-2. Open Settings > Pages and confirm deployment from the main branch / root.
-3. Open the published HTTPS URL in Chrome on Android.
-4. Refresh the app. If the old version remains, close all app tabs and reopen.
-5. Open once while online so the service worker can cache the new build.
-
-WHAT'S NEW IN 0.4.0
-- Levels 6–9 added, with T-junctions and multiple destination bulbs.
-- Campaign unlocking extended through level 9.
-- Optional offline sound effects: tile click, electrical feedback, hint cue and completion melody.
-- Sound preference is saved locally. Tap the small music-note control in the header to mute/unmute.
-- Sound is synthesized locally with Web Audio; no audio files or internet connection are needed.
-- Optimal rotation calculations corrected for straight wires, whose connection pattern repeats every two clockwise rotations.
-- Campaign pill kept compact beside the sound toggle.
+2. Open the HTTPS GitHub Pages URL in Chrome and refresh.
+3. If the old version remains cached, close the app and reopen it after a short wait.
+4. Open once online to cache the new app shell; then test offline.
 
 NOTES
-- Audio starts only after a user gesture, as required by mobile browser audio policies.
-- Levels 10–20 remain locked for the next campaign milestone work.
-- Progress is stored on this device. Uninstalling or clearing site data removes it.
-- No backend, accounts, ads, analytics or external dependencies.
+- Sound is generated locally using Web Audio; no audio assets or network requests are used.
+- Mobile browsers require a user gesture before audio can start.
+- Progress remains local to this device.

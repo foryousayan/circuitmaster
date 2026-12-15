@@ -16,7 +16,7 @@
     .intro{display:flex;justify-content:space-between;align-items:end}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.intro h2{font-size:24px;margin:3px 0 0}.intro p{margin:4px 0 0;color:var(--muted);font-size:12px}
     .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:linear-gradient(145deg,#10263a,#0a1927);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em}.stat strong{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
     .board-shell{background:linear-gradient(145deg,#132b3c,#091725 70%);border:1px solid #25475c;border-radius:19px;padding:12px;box-shadow:0 18px 55px #0007,inset 0 1px #ffffff0c;position:relative}.board-top{display:flex;justify-content:space-between;align-items:center;padding:1px 2px 10px}.board-top span{font-size:11px;color:var(--muted)}.board-top b{color:#dcecf4;font-size:12px;letter-spacing:.06em}.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:manipulation;max-width:490px;margin:auto;aspect-ratio:1}
-    .cell{position:relative;border-radius:11px;min-width:0;min-height:0;border:1px solid #28465a;background:linear-gradient(145deg,#183349,#0d1d2b 75%);box-shadow:inset 0 2px 3px #ffffff12,inset 0 -4px 7px #0006,0 3px 0 #050d15;display:grid;place-items:center;overflow:hidden;transition:border-color .15s,filter .15s}.cell.empty{background:linear-gradient(145deg,#102435,#0b1824);border-color:#1b3447;box-shadow:inset 0 1px 5px #0007}.cell.blocked{background:repeating-linear-gradient(135deg,#302a27 0 5px,#201f20 5px 10px);border-color:#75583d}.cell.fixed{border-color:#80613f;background:linear-gradient(145deg,#40382e,#172633 78%)}.cell:active{filter:brightness(1.22)}.cell.selected{border-color:var(--cyan);box-shadow:0 0 0 2px #39d9f244,0 0 18px #39d9f233,inset 0 0 12px #39d9f222}.cell.powered{border-color:#2bb9c9;box-shadow:0 0 12px #2adcf044,inset 0 0 12px #21cfe522}.cell svg{width:88%;height:88%;overflow:visible}.cell svg.rotating{animation:rotate-in .16s ease-out both;transform-origin:50% 50%}@keyframes rotate-in{from{transform:rotate(-90deg)}to{transform:rotate(0deg)}}.cell .pulse{position:absolute;width:7px;height:7px;border-radius:50%;background:#e5ffff;box-shadow:0 0 9px 4px #3ceaff;pointer-events:none;animation:pulse 1.25s linear infinite}.cell .part-label{position:absolute;bottom:3px;right:5px;font-size:7px;color:#c4d8dfaa;letter-spacing:.05em}
+    .cell{position:relative;border-radius:11px;min-width:0;min-height:0;border:1px solid #28465a;background:linear-gradient(145deg,#183349,#0d1d2b 75%);box-shadow:inset 0 2px 3px #ffffff12,inset 0 -4px 7px #0006,0 3px 0 #050d15;display:grid;place-items:center;overflow:hidden;transition:border-color .15s,filter .15s}.cell.hex-cell{clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);border-radius:0}.cell.hex-cell.empty{background:linear-gradient(145deg,#102435,#0b1824);}.cell.empty{background:linear-gradient(145deg,#102435,#0b1824);border-color:#1b3447;box-shadow:inset 0 1px 5px #0007}.cell.blocked{background:repeating-linear-gradient(135deg,#302a27 0 5px,#201f20 5px 10px);border-color:#75583d}.cell.fixed{border-color:#80613f;background:linear-gradient(145deg,#40382e,#172633 78%)}.cell:active{filter:brightness(1.22)}.cell.selected{border-color:var(--cyan);box-shadow:0 0 0 2px #39d9f244,0 0 18px #39d9f233,inset 0 0 12px #39d9f222}.cell.powered{border-color:#2bb9c9;box-shadow:0 0 12px #2adcf044,inset 0 0 12px #21cfe522}.cell svg{width:88%;height:88%;overflow:visible}.cell svg.rotating{animation:rotate-in .16s ease-out both;transform-origin:50% 50%}@keyframes rotate-in{from{transform:rotate(-90deg)}to{transform:rotate(0deg)}}.hex-board{aspect-ratio:1.155!important}.hex-board .cell.hex-cell{transform:translateX(calc((2 - var(--hex-row))*50%))}.hex-board .cell svg.rotating{animation:hex-rotate-in .18s ease-out both}@keyframes hex-rotate-in{from{transform:rotate(-60deg)}to{transform:rotate(0deg)}}.cell .pulse{position:absolute;width:7px;height:7px;border-radius:50%;background:#e5ffff;box-shadow:0 0 9px 4px #3ceaff;pointer-events:none;animation:pulse 1.25s linear infinite}.cell .part-label{position:absolute;bottom:3px;right:5px;font-size:7px;color:#c4d8dfaa;letter-spacing:.05em}
     @keyframes pulse{0%{opacity:0;transform:translate(-12px,0)}25%{opacity:1}100%{opacity:0;transform:translate(12px,0)}}
     .legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px 0 0;color:var(--muted);font-size:10px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.legend .on{background:var(--cyan);box-shadow:0 0 7px var(--cyan)}.legend .off{background:#557083}.legend .source{background:var(--amber)}
     .progress{background:#0b1b29;border:1px solid var(--line);border-radius:13px;padding:11px 13px}.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12px}.progress-head span{color:var(--muted)}.progress-head strong{font-variant-numeric:tabular-nums}.bar{height:5px;border-radius:9px;background:#1a3446;margin-top:9px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27a9d1,var(--cyan2));border-radius:9px;transition:width .25s}
@@ -68,7 +68,7 @@
   <section class="board-shell"><div class="board-top"><b>POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05</b><span id="boardState">AWAITING CONNECTION</span></div><div class="board" id="board" aria-label="Circuit puzzle board"></div><div class="legend"><span><i class="source"></i>Power source</span><span><i class="on"></i>Powered path</span><span><i class="off"></i>Unpowered</span></div></section>
   <section class="progress"><div class="progress-head"><span>Bulbs powered</span><strong id="bulbCount">0 / 1</strong></div><div class="bar"><i id="bulbBar"></i></div></section>
   <div class="actions"><button class="btn" id="restartBtn">↺ Restart</button><button class="btn primary" id="hintBtn">✦ Hint · 50 ◈</button></div>
-  <div class="hint-row"><span>Tap a wire to rotate 90° clockwise.</span><b id="hintCount">Hints: 0</b></div>
+  <div class="hint-row"><span>Tap a wire to rotate clockwise.</span><b id="hintCount">Hints: 0</b></div>
   <div class="message" id="message" aria-live="polite">Connect the battery to the bulb.</div>
 </div>
 <div class="overlay" id="mapOverlay"><div class="modal map-modal"><div class="eyebrow">CAMPAIGN PROGRESS</div><h3>Choose a circuit</h3><p>Complete levels in sequence. Your stars and best rotations are saved on this device.</p><div class="map-grid" id="mapGrid"></div><button class="btn" id="mapClose">Back to puzzle</button></div></div>
@@ -81,6 +81,10 @@
   const VECTORS={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
   const OPP={N:'S',E:'W',S:'N',W:'E'};
   const BASE={straight:['E','W'],corner:['N','E'],tee:['N','E','W'],cross:['N','E','S','W']};
+  const HEX_DIRS=['E','SE','SW','W','NW','NE'];
+  const HEX_VECTORS={E:[0,1],SE:[1,1],SW:[1,0],W:[0,-1],NW:[-1,-1],NE:[-1,0]};
+  const HEX_OPP={E:'W',SE:'NW',SW:'NE',W:'E',NW:'SE',NE:'SW'};
+  const HEX_BASE={straight:['E','W'],corner:['E','SE'],tee:['W','NW','SE'],cross:['E','SE','SW','W','NW','NE']};
   const LEVEL_PATHS=[
     null,
     [[2,0],[2,1],[2,2],[2,3],[2,4]],
@@ -142,6 +146,23 @@
     return {rows:5,cols:5,optimal,source:{r:src.r,c:src.c,port:sourcePort},bulbs,tiles};
   }
 
+  function makeHexPuzzle(){
+    // Axial coordinates (q,r), mapped into a 5x5 flat-top hexagonal board.
+    const nodes={S:{q:-2,r:0,kind:'source'},A:{q:-1,r:0,kind:'wire'},T:{q:0,r:0,kind:'wire'},U:{q:0,r:-1,kind:'wire'},B1:{q:0,r:-2,kind:'bulb'},D:{q:0,r:1,kind:'wire'},B2:{q:0,r:2,kind:'bulb'}};
+    const edges=[['S','A'],['A','T'],['T','U'],['U','B1'],['T','D'],['D','B2']];
+    const links={};Object.keys(nodes).forEach(k=>links[k]=[]);edges.forEach(([a,b])=>{links[a].push(b);links[b].push(a);});
+    const dir=(a,b)=>{const dq=nodes[b].q-nodes[a].q,dr=nodes[b].r-nodes[a].r;for(const d of HEX_DIRS){const v=HEX_VECTORS[d];if(v[0]===dr&&v[1]===dq)return d;}return null;};
+    const pos=n=>({r:n.r+2,c:n.q+n.r+2});
+    const tiles=[];let optimal=0;
+    for(const id of Object.keys(nodes)){const n=nodes[id];if(n.kind!=='wire')continue;const ds=links[id].map(x=>dir(id,x));
+      const type=ds.length>=3?'tee':((HEX_DIRS.indexOf(ds[0])-HEX_DIRS.indexOf(ds[1])+6)%6===3?'straight':'corner');
+      const wanted=ds.slice().sort().join('');let target=0;for(let rot=0;rot<6;rot++){if(HEX_BASE[type].map(d=>HEX_DIRS[(HEX_DIRS.indexOf(d)+rot)%6]).sort().join('')===wanted){target=rot;break;}}
+      const scramble=({A:2,T:1,U:4,D:3})[id]||0,rot=(target+scramble)%6;optimal+=type==='straight'?(3-(scramble%3))%3:(6-(scramble%6))%6;tiles.push({...pos(n),type,rot});
+    }
+    const source=pos(nodes.S),bulbs=['B1','B2'].map(id=>({...pos(nodes[id]),port:dir(id,links[id][0])}));
+    return {rows:5,cols:5,hex:true,validCells:Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>{const q=c-r;return Math.abs(q)<=2&&Math.abs(r-2)<=2&&Math.abs(q+(r-2))<=2?`${r},${c}`:null;}).filter(Boolean)).flat(),source:{...source,port:dir('S',links.S[0])},bulbs,tiles,optimal};
+  }
+
   const LEVELS={
     1:{rows:5,cols:5,optimal:8,source:{r:2,c:0,port:'E'},bulbs:[{r:2,c:4,port:'W'}],tiles:[
       {r:2,c:1,type:'corner',rot:0},{r:1,c:1,type:'straight',rot:1},{r:1,c:2,type:'corner',rot:2},
@@ -152,25 +173,26 @@
     6:makeGraphPuzzle({source:'S',bulbs:['B1','B2'],nodes:[['S',2,0,'source'],['A',2,1,'wire'],['T',2,2,'wire'],['U',1,2,'wire'],['B1',0,2,'bulb'],['D',3,2,'wire'],['B2',4,2,'bulb']],edges:[['S','A'],['A','T'],['T','U'],['U','B1'],['T','D'],['D','B2']],scramble:{A:1,T:1,U:1,D:1}}),
     7:makeGraphPuzzle({source:'S',bulbs:['B1','B2'],nodes:[['S',0,2,'source'],['A',1,2,'wire'],['T',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['R',2,3,'wire'],['B2',2,4,'bulb']],edges:[['S','A'],['A','T'],['T','L'],['L','B1'],['T','R'],['R','B2']],scramble:{A:3,T:2,L:1,R:3}}),
     8:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',2,0,'source'],['T1',2,1,'wire'],['A',2,2,'wire'],['T2',2,3,'wire'],['B3',2,4,'bulb'],['U1',1,1,'wire'],['B1',0,1,'bulb'],['D1',3,3,'wire'],['B2',4,3,'bulb']],edges:[['S','T1'],['T1','A'],['T1','U1'],['U1','B1'],['A','T2'],['T2','B3'],['T2','D1'],['D1','B2']],scramble:{T1:1,A:3,T2:2,U1:1,D1:3}}),
-    9:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']],scramble:{A:3,T1:1,L:2,U:1,T2:3,R:1}})
+    9:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']],scramble:{A:3,T1:1,L:2,U:1,T2:3,R:1}}),
+    10:makeHexPuzzle()
   };
   let currentLevel=1;
   let puzzle=LEVELS[currentLevel];
   let state={tiles:[],moves:0,hints:0,coins:0,complete:false,powered:new Set(),bulbsPowered:0,selected:null,justRotated:null,unlocked:1,stars:{},best:{}};
   const saveKey='circuit-master-save-v2';
-  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('circuit-master-save-v1')||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;state.unlocked=Math.max(1,Math.min(9,Number(d.unlocked)||1));state.stars=d.stars&&typeof d.stars==='object'?d.stars:{};state.best=d.best&&typeof d.best==='object'?d.best:{};const legacyBest=Number(localStorage.getItem('cm-best-1'));if(Number.isFinite(legacyBest)&&legacyBest>0&&!state.best[1]){state.best[1]=legacyBest;if(legacyBest<=10){state.stars[1]=3;state.unlocked=Math.max(state.unlocked,2);}}}catch(e){state.coins=0;}}
+  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('circuit-master-save-v1')||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;state.unlocked=Math.max(1,Math.min(10,Number(d.unlocked)||1));state.stars=d.stars&&typeof d.stars==='object'?d.stars:{};state.best=d.best&&typeof d.best==='object'?d.best:{};const legacyBest=Number(localStorage.getItem('cm-best-1'));if(Number.isFinite(legacyBest)&&legacyBest>0&&!state.best[1]){state.best[1]=legacyBest;if(legacyBest<=10){state.stars[1]=3;state.unlocked=Math.max(state.unlocked,2);}}}catch(e){state.coins=0;}}
   function persist(){try{localStorage.setItem(saveKey,JSON.stringify({coins:state.coins,unlocked:state.unlocked,stars:state.stars,best:state.best,version:2}));}catch(e){}}
-  function ports(tile){return BASE[tile.type].map(d=>DIRS[(DIRS.indexOf(d)+tile.rot)%4]);}
+  function ports(tile){const dirs=puzzle.hex?HEX_DIRS:DIRS,base=puzzle.hex?HEX_BASE:BASE;return base[tile.type].map(d=>dirs[(dirs.indexOf(d)+tile.rot)%(puzzle.hex?6:4)]);}
   function tileAt(r,c){return state.tiles.find(t=>t.r===r&&t.c===c);}
   function endpointAt(r,c){if(puzzle.source.r===r&&puzzle.source.c===c)return {kind:'source',port:puzzle.source.port};const b=puzzle.bulbs.find(x=>x.r===r&&x.c===c);return b?{kind:'bulb',port:b.port}:null;}
-  function neighbour(r,c,d){const [dr,dc]=VECTORS[d];return {r:r+dr,c:c+dc};}
+  function neighbour(r,c,d){if(puzzle.hex){const [dr,dc]=HEX_VECTORS[d];return {r:r+dr,c:c+dc};}const [dr,dc]=VECTORS[d];return {r:r+dr,c:c+dc};}
   function evaluate(){
     const powered=new Set(),queue=[];const start=`${puzzle.source.r},${puzzle.source.c}`;queue.push({r:puzzle.source.r,c:puzzle.source.c,from:null});powered.add(start);
     const reachedBulbs=new Set();let invalid=false;
     while(queue.length){const cur=queue.shift();const curEndpoint=endpointAt(cur.r,cur.c);const curTile=tileAt(cur.r,cur.c);const exits=curEndpoint?[curEndpoint.port]:curTile?ports(curTile):[];
       for(const d of exits){const n=neighbour(cur.r,cur.c,d);if(n.r<0||n.c<0||n.r>=puzzle.rows||n.c>=puzzle.cols){if(!curEndpoint)invalid=true;continue;}
         const key=`${n.r},${n.c}`,ep=endpointAt(n.r,n.c),nt=tileAt(n.r,n.c);if(!ep&&!nt) {if(!curEndpoint)invalid=true;continue;}
-        const accepts=ep?[ep.port]:ports(nt).includes(OPP[d]);if(!accepts){invalid=true;continue;}
+        const accepts=ep?[ep.port]:ports(nt).includes(puzzle.hex?HEX_OPP[d]:OPP[d]);if(!accepts){invalid=true;continue;}
         if(ep?.kind==='bulb'){reachedBulbs.add(key);powered.add(key);continue;}
         if(ep?.kind==='source')continue;
         if(!powered.has(key)){powered.add(key);queue.push({r:n.r,c:n.c,from:OPP[d]});}
@@ -179,22 +201,22 @@
     // Every powered wire must have all its terminals matched; disconnected unused tiles are ignored.
     return {powered,reachedBulbs,invalid,success:reachedBulbs.size===puzzle.bulbs.length&&!invalid};
   }
-  function svgFor(type,rot,isPowered){const p=ports({type,rot});const coords={N:[50,12],E:[88,50],S:[50,88],W:[12,50]};let lines='';for(const d of p){const [x,y]=coords[d];lines+=`<path d="M50 50 L${x} ${y}" stroke="${isPowered?'#48eaff':'#7191a4'}" stroke-width="10" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${isPowered?'#baffff':'#9eb7c5'}" stroke="#29495d" stroke-width="2"/>`;}
+  function svgFor(type,rot,isPowered){const p=ports({type,rot});const coords=puzzle.hex?{E:[88,50],SE:[69,83],SW:[31,83],W:[12,50],NW:[31,17],NE:[69,17]}:{N:[50,12],E:[88,50],S:[50,88],W:[12,50]};let lines='';for(const d of p){const [x,y]=coords[d];lines+=`<path d="M50 50 L${x} ${y}" stroke="${isPowered?'#48eaff':'#7191a4'}" stroke-width="10" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${isPowered?'#baffff':'#9eb7c5'}" stroke="#29495d" stroke-width="2"/>`;}
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="13" fill="#0a1a27" stroke="${isPowered?'#51eaff':'#5a788b'}" stroke-width="4"/><circle cx="50" cy="50" r="5" fill="${isPowered?'#c8ffff':'#829dad'}"/>${lines}</svg>`;}
-  function render(){const board=$('board');board.style.gridTemplateColumns=`repeat(${puzzle.cols},minmax(0,1fr))`;board.style.gridTemplateRows=`repeat(${puzzle.rows},minmax(0,1fr))`;board.innerHTML='';for(let r=0;r<puzzle.rows;r++)for(let c=0;c<puzzle.cols;c++){
-      const cell=document.createElement('button');cell.type='button';cell.className='cell empty';cell.setAttribute('aria-label',`Empty cell ${r+1}, ${c+1}`);const ep=endpointAt(r,c),tile=tileAt(r,c),key=`${r},${c}`,on=state.powered.has(key);
-      if(ep){cell.className='cell '+(on?'powered':'');if(ep.kind==='source'){cell.innerHTML=`<svg viewBox="0 0 100 100"><rect x="25" y="30" width="50" height="40" rx="8" fill="#243a46" stroke="#d99a51" stroke-width="5"/><rect x="43" y="21" width="14" height="9" rx="2" fill="#e3b878"/><path d="M38 50h24M50 40v20" stroke="#f4d49b" stroke-width="4" stroke-linecap="round"/><path d="M75 50h17" stroke="${on?'#48eaff':'#718b99'}" stroke-width="9" stroke-linecap="round"/></svg>`;cell.setAttribute('aria-label','Battery');}
+  function render(){const board=$('board');board.classList.toggle('hex-board',!!puzzle.hex);board.style.gridTemplateColumns=`repeat(${puzzle.cols},minmax(0,1fr))`;board.style.gridTemplateRows=`repeat(${puzzle.rows},minmax(0,1fr))`;board.innerHTML='';for(let r=0;r<puzzle.rows;r++)for(let c=0;c<puzzle.cols;c++){
+      const cell=document.createElement('button');cell.type='button';const key=`${r},${c}`,valid=!puzzle.hex||puzzle.validCells.includes(key);cell.className='cell empty'+(puzzle.hex&&valid?' hex-cell':'');if(puzzle.hex&&valid)cell.style.setProperty('--hex-row',r);if(!valid){cell.style.visibility='hidden';cell.disabled=true;board.appendChild(cell);continue;}cell.setAttribute('aria-label',`Empty cell ${r+1}, ${c+1}`);const ep=endpointAt(r,c),tile=tileAt(r,c),on=state.powered.has(key);
+      if(ep){cell.className='cell'+(puzzle.hex?' hex-cell':'')+(on?' powered':'');if(ep.kind==='source'){cell.innerHTML=`<svg viewBox="0 0 100 100"><rect x="25" y="30" width="50" height="40" rx="8" fill="#243a46" stroke="#d99a51" stroke-width="5"/><rect x="43" y="21" width="14" height="9" rx="2" fill="#e3b878"/><path d="M38 50h24M50 40v20" stroke="#f4d49b" stroke-width="4" stroke-linecap="round"/><path d="M75 50h17" stroke="${on?'#48eaff':'#718b99'}" stroke-width="9" stroke-linecap="round"/></svg>`;cell.setAttribute('aria-label','Battery');}
         else{cell.innerHTML=`<svg viewBox="0 0 100 100"><path d="M50 82V59" stroke="${on?'#48eaff':'#718b99'}" stroke-width="8"/><path d="M34 44a16 16 0 1 1 32 0c0 9-8 12-8 18H42c0-6-8-9-8-18Z" fill="${on?'#ffe8a4':'#334755'}" stroke="${on?'#ffd67c':'#8099a8'}" stroke-width="4"/><path d="M43 69h14M45 76h10" stroke="#b7cbd5" stroke-width="4" stroke-linecap="round"/>${on?'<circle cx="50" cy="42" r="24" fill="#ffe9a4" opacity=".14"/>':''}</svg>`;cell.setAttribute('aria-label',`Destination bulb ${on?'powered':'unpowered'}`);}}
-      else if(tile){cell.className='cell'+(on?' powered':'');cell.innerHTML=svgFor(tile.type,tile.rot,on);if(state.justRotated===key){const svg=cell.querySelector('svg');if(svg)svg.classList.add('rotating');}cell.setAttribute('aria-label',`${tile.type} wire, orientation ${tile.rot*90} degrees. Tap to rotate.`);cell.addEventListener('click',()=>rotate(tile));}
+      else if(tile){cell.className='cell'+(puzzle.hex?' hex-cell':'')+(on?' powered':'');cell.innerHTML=svgFor(tile.type,tile.rot,on);if(state.justRotated===key){const svg=cell.querySelector('svg');if(svg)svg.classList.add('rotating');}cell.setAttribute('aria-label',`${tile.type} wire, orientation ${tile.rot*(puzzle.hex?60:90)} degrees. Tap to rotate.`);cell.addEventListener('click',()=>rotate(tile));}
       if(state.selected===key)cell.classList.add('selected');board.appendChild(cell);
     }
     $('moves').textContent=state.moves;$('optimal').textContent=puzzle.optimal;$('best').textContent=state.best[currentLevel]??'—';$('coinPill').textContent=`◈ ${state.coins}`;$('levelPill').textContent=`CAMPAIGN · ${String(currentLevel).padStart(2,'0')} / 20`;$('hintCount').textContent=`Hints used: ${state.hints}`;$('bulbCount').textContent=`${state.bulbsPowered} / ${puzzle.bulbs.length}`;$('bulbBar').style.width=`${100*state.bulbsPowered/puzzle.bulbs.length}%`;$('boardState').textContent=state.complete?'CIRCUIT RESTORED':state.powered.size?'PARTIALLY POWERED':'AWAITING CONNECTION';
   }
   let lastFeedback='';
   function update(){const result=evaluate();state.powered=result.powered;state.bulbsPowered=result.reachedBulbs.size;render();if(result.success&&!state.complete){state.complete=true;sfx('complete');const old=Number(localStorage.getItem('cm-best-1')||Infinity);if(state.moves<old)localStorage.setItem('cm-best-1',String(state.moves));setTimeout(()=>showComplete(),450);}else if(result.invalid){if(lastFeedback!=='mismatch')sfx('mismatch');lastFeedback='mismatch';setMessage('A live connection is mismatched. Check the adjacent terminals.','warn');}else if(state.bulbsPowered){if(lastFeedback!=='power')sfx('power');lastFeedback='power';setMessage('Power is flowing. Keep connecting the circuit.','good');}else{lastFeedback='';setMessage('Connect the battery to the bulb.','');}}
-  function rotate(tile){if(state.complete||!tile)return;const before=ports(tile).slice().sort().join('');const next=(tile.rot+1)%4;const after=ports({...tile,rot:next}).slice().sort().join('');state.selected=`${tile.r},${tile.c}`;if(before===after){tile.rot=next;render();setTimeout(()=>{state.selected=null;render();},170);return;}tile.rot=next;state.justRotated=`${tile.r},${tile.c}`;state.moves++;sfx('rotate');try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}update();setTimeout(()=>{state.selected=null;state.justRotated=null;render();},180);}
+  function rotate(tile){if(state.complete||!tile)return;const before=ports(tile).slice().sort().join('');const next=(tile.rot+1)%(puzzle.hex?6:4);const after=ports({...tile,rot:next}).slice().sort().join('');state.selected=`${tile.r},${tile.c}`;if(before===after){tile.rot=next;render();setTimeout(()=>{state.selected=null;render();},170);return;}tile.rot=next;state.justRotated=`${tile.r},${tile.c}`;state.moves++;sfx('rotate');try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}update();setTimeout(()=>{state.selected=null;state.justRotated=null;render();},180);}
   function setMessage(t,kind){const m=$('message');m.textContent=t;m.className='message '+(kind||'');}
-  function restart(){puzzle=LEVELS[currentLevel]||LEVELS[5];state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');$('levelLabel').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')}`;update();}
+  function restart(){puzzle=LEVELS[currentLevel]||LEVELS[5];state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');$('levelLabel').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')}`;$('board').setAttribute('aria-label',puzzle.hex?'Hexagonal circuit puzzle board':'Circuit puzzle board');$('board').closest('.board-shell').querySelector('.board-top b').innerHTML=puzzle.hex?'HEX CIRCUIT <span style="color:var(--cyan)">/</span> 19 TILES':'POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05';$('hint-row-text')?.remove();$('hint-row').querySelector('span').textContent=puzzle.hex?'Tap a wire to rotate 60° clockwise.':'Tap a wire to rotate clockwise.';update();}
   function showComplete(){
     const diff=state.moves-puzzle.optimal;
     const stars=state.hints>=3?1:state.hints>0?2:state.moves<=puzzle.optimal+2?3:state.moves<=puzzle.optimal+5?2:1;
@@ -202,10 +224,10 @@
     const improved=stars>oldStars,firstClear=!oldStars;
     const reward=firstClear?(stars===3?100:stars===2?80:50):improved?(stars-oldStars===1?(oldStars===1?30:20):50):0;
     state.stars[currentLevel]=Math.max(oldStars,stars);state.best[currentLevel]=Math.min(oldBest,state.moves);
-    state.unlocked=Math.max(state.unlocked,Math.min(9,currentLevel+1));
+    state.unlocked=Math.max(state.unlocked,Math.min(10,currentLevel+1));
     state.coins+=reward;persist();$('coinPill').textContent=`◈ ${state.coins}`;
     $('resultText').textContent=`${state.moves} rotations · ${puzzle.optimal} optimal · ${stars} stars${reward?` · +${reward} coins`: ' · No new coin reward'}.`;
-    $('continueBtn').textContent=currentLevel<9?'Next level':'Campaign map';
+    $('continueBtn').textContent=currentLevel<10?'Next level':'Campaign map';
     $('completeOverlay').classList.add('show');
   }
   function showMap(){
@@ -213,11 +235,14 @@
     $('mapGrid').innerHTML=nodes;$('mapOverlay').classList.add('show');
     $('mapGrid').querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.level);if(!LEVELS[n])return;currentLevel=n;$('mapOverlay').classList.remove('show');restart();}));
   }
-  function hint(){if(state.complete)return;if(state.coins<50){setMessage('Not enough coins for a hint.','warn');return;}state.coins-=50;state.hints++;sfx('hint');persist();render();const unsolved=state.tiles.find(t=>!state.powered.has(`${t.r},${t.c}`));if(unsolved){state.selected=`${unsolved.r},${unsolved.c}`;setMessage(`Hint ${state.hints}: inspect the highlighted ${unsolved.type} tile and its neighbouring connections.`,'warn');render();}else setMessage('Follow the illuminated path toward the destination.','warn');}
-  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{$('completeOverlay').classList.remove('show');if(currentLevel<9){currentLevel++;restart();}else showMap();});$('levelPill').addEventListener('click',showMap);$('mapClose').addEventListener('click',()=>$('mapOverlay').classList.remove('show'));
+  function hint(){if(state.complete)return;startHum();if(state.coins<50){setMessage('Not enough coins for a hint.','warn');return;}state.coins-=50;state.hints++;sfx('hint');persist();render();const unsolved=state.tiles.find(t=>!state.powered.has(`${t.r},${t.c}`));if(unsolved){state.selected=`${unsolved.r},${unsolved.c}`;setMessage(`Hint ${state.hints}: inspect the highlighted ${unsolved.type} tile and its neighbouring connections.`,'warn');render();}else setMessage('Follow the illuminated path toward the destination.','warn');}
+  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{$('completeOverlay').classList.remove('show');if(currentLevel<10){currentLevel++;restart();}else showMap();});$('levelPill').addEventListener('click',showMap);$('mapClose').addEventListener('click',()=>$('mapOverlay').classList.remove('show'));
 
   // Lightweight offline sound effects. AudioContext is created only after a user gesture.
-  let audioCtx=null, soundOn=localStorage.getItem('cm-sound')!=='off';
+  let audioCtx=null, soundOn=localStorage.getItem('cm-sound')!=='off',humNodes=null,humLevel=0;
+  function startHum(){const ctx=audioReady();if(!ctx||humNodes)return;try{const master=ctx.createGain(),filter=ctx.createBiquadFilter(),o1=ctx.createOscillator(),o2=ctx.createOscillator(),g1=ctx.createGain(),g2=ctx.createGain();filter.type='lowpass';filter.frequency.value=190;g1.gain.value=.65;g2.gain.value=.28;master.gain.value=.0001;o1.type='sine';o1.frequency.value=54;o2.type='triangle';o2.frequency.value=81.5;o1.connect(g1);o2.connect(g2);g1.connect(filter);g2.connect(filter);filter.connect(master);master.connect(ctx.destination);o1.start();o2.start();humNodes={master,o1,o2};setHum((state.powered&&state.powered.size)?0.72:0.34);}catch(e){humNodes=null;}}
+  function setHum(amount){humLevel=amount;if(!humNodes||!audioCtx)return;const t=audioCtx.currentTime;humNodes.master.gain.cancelScheduledValues(t);humNodes.master.gain.setTargetAtTime(soundOn?amount*.055:0,t,.45);}
+  function stopHum(){if(!humNodes||!audioCtx)return;setHum(0);const nodes=humNodes;humNodes=null;setTimeout(()=>{try{nodes.o1.stop();nodes.o2.stop();}catch(e){}},900);}
   function syncSoundButton(){const b=$('soundBtn');if(!b)return;b.textContent=soundOn?'♫':'♪';b.classList.toggle('muted',!soundOn);b.setAttribute('aria-label',soundOn?'Mute sound effects':'Enable sound effects');}
   function audioReady(){
     if(!soundOn)return null;
@@ -229,13 +254,14 @@
   }
   function sfx(name){
     if(!soundOn)return;
-    if(name==='rotate')tone(520,.035,'triangle',.025);
-    if(name==='mismatch'){tone(145,.11,'sawtooth',.018);tone(105,.09,'square',.012,.055);}
-    if(name==='power'){tone(660,.09,'sine',.018);tone(880,.12,'sine',.02,.08);}
+    if(name==='rotate'){startHum();tone(520,.035,'triangle',.025);}
+    if(name==='mismatch'){startHum();setHum(.42);tone(145,.11,'sawtooth',.018);tone(105,.09,'square',.012,.055);}
+    if(name==='power'){startHum();setHum(.72);tone(660,.09,'sine',.018);tone(880,.12,'sine',.02,.08);}
     if(name==='hint'){tone(620,.08,'sine',.025);tone(920,.12,'sine',.025,.09);}
-    if(name==='complete'){tone(523,.18,'sine',.03);tone(659,.18,'sine',.03,.12);tone(784,.28,'sine',.035,.24);tone(1047,.4,'sine',.025,.42);}
+    if(name==='complete'){setHum(.15);tone(523,.18,'sine',.03);tone(659,.18,'sine',.03,.12);tone(784,.28,'sine',.035,.24);tone(1047,.4,'sine',.025,.42);}
   }
-  $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem('cm-sound',soundOn?'on':'off');syncSoundButton();if(soundOn)sfx('hint');});
+  $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem('cm-sound',soundOn?'on':'off');syncSoundButton();if(soundOn){sfx('hint');startHum();setHum(.34);}else stopHum();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(humNodes)setHum(0);}else if(soundOn&&humNodes)setHum((state.powered&&state.powered.size)?0.72:0.34);});
 
   syncSoundButton();
   load();restart();
