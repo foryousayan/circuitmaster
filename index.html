@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="Circuit Master — connect the circuit and illuminate the path.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Circuit Master</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2b;--panel2:#102438;--line:#1d3a50;--cyan:#39d9f2;--cyan2:#8af3ff;--amber:#d99a51;--text:#e9f5fb;--muted:#8da8ba;--green:#55e0ae;--danger:#ff9b72}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -15%,#17354a 0,#091725 42%,var(--bg) 75%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+    body{min-height:100dvh;display:flex;justify-content:center;overflow-x:hidden}.app{width:min(100%,620px);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:14px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 4px}.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border:1px solid #286078;border-radius:11px;background:linear-gradient(145deg,#16374b,#091724);display:grid;place-items:center;box-shadow:0 0 22px #21c9e922}.logo svg{width:25px}.brand h1{font-size:17px;letter-spacing:.13em;margin:0;font-weight:800}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.19em;margin-top:2px}.pill{border:1px solid var(--line);background:#0c1c2a;padding:7px 11px;border-radius:99px;color:#b9d4e2;font-size:12px}
+    .intro{display:flex;justify-content:space-between;align-items:end}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.intro h2{font-size:24px;margin:3px 0 0}.intro p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:linear-gradient(145deg,#10263a,#0a1927);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em}.stat strong{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+    .board-shell{background:linear-gradient(145deg,#132b3c,#091725 70%);border:1px solid #25475c;border-radius:19px;padding:12px;box-shadow:0 18px 55px #0007,inset 0 1px #ffffff0c;position:relative}.board-top{display:flex;justify-content:space-between;align-items:center;padding:1px 2px 10px}.board-top span{font-size:11px;color:var(--muted)}.board-top b{color:#dcecf4;font-size:12px;letter-spacing:.06em}.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:manipulation;max-width:490px;margin:auto;aspect-ratio:1}
+    .cell{position:relative;border-radius:11px;min-width:0;min-height:0;border:1px solid #28465a;background:linear-gradient(145deg,#183349,#0d1d2b 75%);box-shadow:inset 0 2px 3px #ffffff12,inset 0 -4px 7px #0006,0 3px 0 #050d15;display:grid;place-items:center;overflow:hidden;transition:border-color .15s,filter .15s}.cell.empty{background:linear-gradient(145deg,#102435,#0b1824);border-color:#1b3447;box-shadow:inset 0 1px 5px #0007}.cell.blocked{background:repeating-linear-gradient(135deg,#302a27 0 5px,#201f20 5px 10px);border-color:#75583d}.cell.fixed{border-color:#80613f;background:linear-gradient(145deg,#40382e,#172633 78%)}.cell:active{filter:brightness(1.22)}.cell.selected{border-color:var(--cyan);box-shadow:0 0 0 2px #39d9f244,0 0 18px #39d9f233,inset 0 0 12px #39d9f222}.cell.powered{border-color:#2bb9c9;box-shadow:0 0 12px #2adcf044,inset 0 0 12px #21cfe522}.cell svg{width:88%;height:88%;overflow:visible}.cell svg.rotating{animation:rotate-in .16s ease-out both;transform-origin:50% 50%}@keyframes rotate-in{from{transform:rotate(-90deg)}to{transform:rotate(0deg)}}.cell .pulse{position:absolute;width:7px;height:7px;border-radius:50%;background:#e5ffff;box-shadow:0 0 9px 4px #3ceaff;pointer-events:none;animation:pulse 1.25s linear infinite}.cell .part-label{position:absolute;bottom:3px;right:5px;font-size:7px;color:#c4d8dfaa;letter-spacing:.05em}
+    @keyframes pulse{0%{opacity:0;transform:translate(-12px,0)}25%{opacity:1}100%{opacity:0;transform:translate(12px,0)}}
+    .legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px 0 0;color:var(--muted);font-size:10px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.legend .on{background:var(--cyan);box-shadow:0 0 7px var(--cyan)}.legend .off{background:#557083}.legend .source{background:var(--amber)}
+    .progress{background:#0b1b29;border:1px solid var(--line);border-radius:13px;padding:11px 13px}.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12px}.progress-head span{color:var(--muted)}.progress-head strong{font-variant-numeric:tabular-nums}.bar{height:5px;border-radius:9px;background:#1a3446;margin-top:9px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27a9d1,var(--cyan2));border-radius:9px;transition:width .25s}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid #2b5065;border-radius:12px;background:linear-gradient(145deg,#15354a,#0e2435);color:var(--text);padding:12px 14px;font-weight:650;font-size:13px;letter-spacing:.02em;min-height:45px}.btn.primary{background:linear-gradient(135deg,#1c9bb9,#14617c);border-color:#49cde3;color:#f4feff;box-shadow:0 6px 18px #1eb6d333}.btn:active{transform:translateY(1px);filter:brightness(1.13)}.hint-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:0 2px}.hint-row b{color:#e7c18d;font-weight:650}.message{min-height:20px;text-align:center;color:var(--muted);font-size:12px}.message.good{color:var(--green)}.message.warn{color:var(--amber)}
+    .overlay{position:fixed;inset:0;background:#020912d9;display:none;place-items:center;padding:22px;z-index:5;backdrop-filter:blur(8px)}.overlay.show{display:grid}.modal{width:min(100%,390px);background:linear-gradient(145deg,#173248,#0a1926);border:1px solid #3a6276;border-radius:20px;padding:22px;text-align:center;box-shadow:0 25px 90px #000b}.modal .big{font-size:36px;margin-bottom:5px}.modal h3{margin:0 0 8px;font-size:22px}.modal p{color:#a8c0ce;font-size:13px;line-height:1.5}.modal .btn{width:100%;margin-top:8px}.foot{display:flex;justify-content:space-between;color:#668194;font-size:10px;padding:0 3px 10px}
+    @media(min-width:520px){.app{padding-left:22px;padding-right:22px}.board{gap:8px}.cell{border-radius:13px}.board-shell{padding:16px}.intro h2{font-size:27px}}
+    @media(orientation:landscape) and (max-height:560px){.app{width:min(100%,900px);display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.1fr);grid-template-rows:auto auto 1fr auto;gap:8px;padding-top:8px}.app header{grid-column:1/-1;padding:2px}.intro{grid-column:1}.stats{grid-column:1}.board-shell{grid-column:2;grid-row:2/5;align-self:center}.board{max-height:calc(100dvh - 115px);max-width:calc(100dvh - 115px)}.progress,.actions,.hint-row,.message{grid-column:1}.foot{grid-column:1/-1}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M5 16h8m6 0h8M16 5v8m0 6v8" stroke="#45def5" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="4" fill="#d89a55" stroke="#ffe0a8" stroke-width="1.5"/><circle cx="5" cy="16" r="2" fill="#45def5"/><circle cx="27" cy="16" r="2" fill="#45def5"/><circle cx="16" cy="5" r="2" fill="#45def5"/><circle cx="16" cy="27" r="2" fill="#45def5"/></svg></div><div><h1>CIRCUIT MASTER</h1><small>CONNECT • POWER • SOLVE</small></div></div>
+    <div class="pill" id="modeLabel">CAMPAIGN · 01 / 20</div>
+  </header>
+  <section class="intro"><div><div class="eyebrow">SYSTEM ONLINE</div><h2>Restore the circuit</h2><p>Rotate the tiles. Power every destination.</p></div><div class="pill" id="coinPill">◈ 0</div></section>
+  <section class="stats"><div class="stat"><span>Rotations</span><strong id="moves">0</strong></div><div class="stat"><span>Optimal</span><strong id="optimal">8</strong></div><div class="stat"><span>Best</span><strong id="best">—</strong></div></section>
+  <section class="board-shell"><div class="board-top"><b>POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05</b><span id="boardState">AWAITING CONNECTION</span></div><div class="board" id="board" aria-label="Circuit puzzle board"></div><div class="legend"><span><i class="source"></i>Power source</span><span><i class="on"></i>Powered path</span><span><i class="off"></i>Unpowered</span></div></section>
+  <section class="progress"><div class="progress-head"><span>Destination bulbs powered</span><strong id="bulbCount">0 / 1</strong></div><div class="bar"><i id="bulbBar"></i></div></section>
+  <div class="actions"><button class="btn" id="restartBtn">↺ Restart puzzle</button><button class="btn primary" id="hintBtn">✦ Hint · 50 ◈</button></div>
+  <div class="hint-row"><span>Tap any movable tile to rotate 90° clockwise.</span><b id="hintCount">Hints used: 0</b></div>
+  <div class="message" id="message" aria-live="polite">Connect the battery to the bulb.</div>
+  <div class="foot"><span>OFFLINE BUILD 0.1.0</span><span>LOCAL DATA STORED ON DEVICE</span></div>
+</div>
+<div class="overlay" id="completeOverlay"><div class="modal"><div class="big">✦</div><div class="eyebrow">CIRCUIT RESTORED</div><h3>Power restored!</h3><p id="resultText">You connected the circuit.</p><button class="btn primary" id="continueBtn">Continue</button><button class="btn" id="closeResultBtn">View board</button></div></div>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const DIRS=['N','E','S','W'];
+  const VECTORS={N:[-1,0],E:[0,1],S:[1,0],W:[0,-1]};
+  const OPP={N:'S',E:'W',S:'N',W:'E'};
+  const BASE={straight:['E','W'],corner:['N','E'],tee:['N','E','W'],cross:['N','E','S','W']};
+  const puzzle={rows:5,cols:5,optimal:8,source:{r:2,c:0,port:'E'},bulbs:[{r:2,c:4,port:'W'}],tiles:[
+    {r:2,c:1,type:'corner',rot:0}, {r:1,c:1,type:'straight',rot:1}, {r:1,c:2,type:'corner',rot:2},
+    {r:2,c:2,type:'straight',rot:0}, {r:3,c:1,type:'corner',rot:2}, {r:3,c:2,type:'straight',rot:1},
+    {r:3,c:3,type:'corner',rot:1}, {r:2,c:3,type:'corner',rot:0}
+  ]};
+  let state={tiles:[],moves:0,hints:0,coins:0,complete:false,powered:new Set(),bulbsPowered:0,selected:null,justRotated:null};
+  const saveKey='circuit-master-save-v1';
+  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;}catch(e){state.coins=0;}}
+  function persist(){try{localStorage.setItem(saveKey,JSON.stringify({coins:state.coins,version:1}));}catch(e){}}
+  function ports(tile){return BASE[tile.type].map(d=>DIRS[(DIRS.indexOf(d)+tile.rot)%4]);}
+  function tileAt(r,c){return state.tiles.find(t=>t.r===r&&t.c===c);}
+  function endpointAt(r,c){if(puzzle.source.r===r&&puzzle.source.c===c)return {kind:'source',port:puzzle.source.port};const b=puzzle.bulbs.find(x=>x.r===r&&x.c===c);return b?{kind:'bulb',port:b.port}:null;}
+  function neighbour(r,c,d){const [dr,dc]=VECTORS[d];return {r:r+dr,c:c+dc};}
+  function evaluate(){
+    const powered=new Set(),queue=[];const start=`${puzzle.source.r},${puzzle.source.c}`;queue.push({r:puzzle.source.r,c:puzzle.source.c,from:null});powered.add(start);
+    const reachedBulbs=new Set();let invalid=false;
+    while(queue.length){const cur=queue.shift();const curEndpoint=endpointAt(cur.r,cur.c);const curTile=tileAt(cur.r,cur.c);const exits=curEndpoint?[curEndpoint.port]:curTile?ports(curTile):[];
+      for(const d of exits){const n=neighbour(cur.r,cur.c,d);if(n.r<0||n.c<0||n.r>=puzzle.rows||n.c>=puzzle.cols){if(!curEndpoint)invalid=true;continue;}
+        const key=`${n.r},${n.c}`,ep=endpointAt(n.r,n.c),nt=tileAt(n.r,n.c);if(!ep&&!nt) {if(!curEndpoint)invalid=true;continue;}
+        const accepts=ep?[ep.port]:ports(nt).includes(OPP[d]);if(!accepts){invalid=true;continue;}
+        if(ep?.kind==='bulb'){reachedBulbs.add(key);powered.add(key);continue;}
+        if(ep?.kind==='source')continue;
+        if(!powered.has(key)){powered.add(key);queue.push({r:n.r,c:n.c,from:OPP[d]});}
+      }
+    }
+    // Every powered wire must have all its terminals matched; disconnected unused tiles are ignored.
+    return {powered,reachedBulbs,invalid,success:reachedBulbs.size===puzzle.bulbs.length&&!invalid};
+  }
+  function svgFor(type,rot,isPowered){const p=ports({type,rot});const coords={N:[50,12],E:[88,50],S:[50,88],W:[12,50]};let lines='';for(const d of p){const [x,y]=coords[d];lines+=`<path d="M50 50 L${x} ${y}" stroke="${isPowered?'#48eaff':'#7191a4'}" stroke-width="10" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${isPowered?'#baffff':'#9eb7c5'}" stroke="#29495d" stroke-width="2"/>`;}
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="13" fill="#0a1a27" stroke="${isPowered?'#51eaff':'#5a788b'}" stroke-width="4"/><circle cx="50" cy="50" r="5" fill="${isPowered?'#c8ffff':'#829dad'}"/>${lines}</svg>`;}
+  function render(){const board=$('board');board.style.gridTemplateColumns=`repeat(${puzzle.cols},minmax(0,1fr))`;board.innerHTML='';for(let r=0;r<puzzle.rows;r++)for(let c=0;c<puzzle.cols;c++){
+      const cell=document.createElement('button');cell.type='button';cell.className='cell empty';cell.setAttribute('aria-label',`Empty cell ${r+1}, ${c+1}`);const ep=endpointAt(r,c),tile=tileAt(r,c),key=`${r},${c}`,on=state.powered.has(key);
+      if(ep){cell.className='cell '+(on?'powered':'');if(ep.kind==='source'){cell.innerHTML=`<svg viewBox="0 0 100 100"><rect x="25" y="30" width="50" height="40" rx="8" fill="#243a46" stroke="#d99a51" stroke-width="5"/><rect x="43" y="21" width="14" height="9" rx="2" fill="#e3b878"/><path d="M38 50h24M50 40v20" stroke="#f4d49b" stroke-width="4" stroke-linecap="round"/><path d="M75 50h17" stroke="${on?'#48eaff':'#718b99'}" stroke-width="9" stroke-linecap="round"/></svg>`;cell.setAttribute('aria-label','Battery');}
+        else{cell.innerHTML=`<svg viewBox="0 0 100 100"><path d="M50 82V59" stroke="${on?'#48eaff':'#718b99'}" stroke-width="8"/><path d="M34 44a16 16 0 1 1 32 0c0 9-8 12-8 18H42c0-6-8-9-8-18Z" fill="${on?'#ffe8a4':'#334755'}" stroke="${on?'#ffd67c':'#8099a8'}" stroke-width="4"/><path d="M43 69h14M45 76h10" stroke="#b7cbd5" stroke-width="4" stroke-linecap="round"/>${on?'<circle cx="50" cy="42" r="24" fill="#ffe9a4" opacity=".14"/>':''}</svg>`;cell.setAttribute('aria-label',`Destination bulb ${on?'powered':'unpowered'}`);}}
+      else if(tile){cell.className='cell'+(on?' powered':'');cell.innerHTML=svgFor(tile.type,tile.rot,on);if(state.justRotated===key){const svg=cell.querySelector('svg');if(svg)svg.classList.add('rotating');}cell.setAttribute('aria-label',`${tile.type} wire, orientation ${tile.rot*90} degrees. Tap to rotate.`);cell.addEventListener('click',()=>rotate(tile));}
+      if(state.selected===key)cell.classList.add('selected');board.appendChild(cell);
+    }
+    $('moves').textContent=state.moves;$('optimal').textContent=puzzle.optimal;$('best').textContent=localStorage.getItem('cm-best-1')||'—';$('coinPill').textContent=`◈ ${state.coins}`;$('hintCount').textContent=`Hints used: ${state.hints}`;$('bulbCount').textContent=`${state.bulbsPowered} / ${puzzle.bulbs.length}`;$('bulbBar').style.width=`${100*state.bulbsPowered/puzzle.bulbs.length}%`;$('boardState').textContent=state.complete?'CIRCUIT RESTORED':state.powered.size?'PARTIALLY POWERED':'AWAITING CONNECTION';
+  }
+  function update(){const result=evaluate();state.powered=result.powered;state.bulbsPowered=result.reachedBulbs.size;render();if(result.success&&!state.complete){state.complete=true;const old=Number(localStorage.getItem('cm-best-1')||Infinity);if(state.moves<old)localStorage.setItem('cm-best-1',String(state.moves));setTimeout(()=>showComplete(),450);}else if(result.invalid){setMessage('A live connection is mismatched. Check the adjacent terminals.','warn');}else if(state.bulbsPowered){setMessage('Power is flowing. Keep connecting the circuit.','good');}else setMessage('Connect the battery to the bulb.','');}
+  function rotate(tile){if(state.complete||!tile)return;const before=ports(tile).slice().sort().join('');const next=(tile.rot+1)%4;const after=ports({...tile,rot:next}).slice().sort().join('');state.selected=`${tile.r},${tile.c}`;if(before===after){tile.rot=next;render();setTimeout(()=>{state.selected=null;render();},170);return;}tile.rot=next;state.justRotated=`${tile.r},${tile.c}`;state.moves++;try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}update();setTimeout(()=>{state.selected=null;state.justRotated=null;render();},180);}
+  function setMessage(t,kind){const m=$('message');m.textContent=t;m.className='message '+(kind||'');}
+  function restart(){state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');update();}
+  function showComplete(){const diff=state.moves-puzzle.optimal;const stars=state.hints>=3?1:state.hints>0?2:state.moves<=puzzle.optimal+2?3:state.moves<=puzzle.optimal+5?2:1;const reward=state.hints>=3?50:state.hints>0?80:stars===3?100:stars===2?80:50;state.coins+=reward;persist();$('coinPill').textContent=`◈ ${state.coins}`;$('resultText').textContent=`${state.moves} rotations used · ${puzzle.optimal} optimal · ${Math.max(0,diff)} above optimal. ${stars} star${stars===1?'':'s'} earned. +${reward} coins.`;$('completeOverlay').classList.add('show');}
+  function hint(){if(state.complete)return;if(state.coins<50){setMessage('Not enough coins for a hint.','warn');return;}state.coins-=50;state.hints++;persist();render();const unsolved=state.tiles.find(t=>!state.powered.has(`${t.r},${t.c}`));if(unsolved){state.selected=`${unsolved.r},${unsolved.c}`;setMessage(`Hint ${state.hints}: inspect the highlighted ${unsolved.type} tile and its neighbouring connections.`,'warn');render();}else setMessage('Follow the illuminated path toward the destination.','warn');}
+  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{ $('completeOverlay').classList.remove('show');setMessage('Prototype level complete. Campaign progression is coming in the next build.','good');});
+  load();restart();
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
