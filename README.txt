@@ -1,4 +1,4 @@
-CIRCUIT MASTER — BUILD 0.1.0
+CIRCUIT MASTER — BUILD 0.2.0
 
 This is the first playable prototype for the offline Android PWA.
 
@@ -34,3 +34,6 @@ PROTOTYPE NOTES
   solver, proper hint stages, coin ledger, handcrafted levels, hex grid,
   Endless generator, achievements and final audio/animation system are still
   planned for subsequent builds.
+
+
+V0.2.0 UI refinement: gameplay-first compact HUD, larger visual emphasis on the circuit board, reduced decorative information, compact bulb progress, and equal-sized grid cells. Core puzzle interactions remain unchanged.
