@@ -1,4 +1,4 @@
-CIRCUIT MASTER — BUILD 0.5.0
+CIRCUIT MASTER — BUILD 0.5.1
 
 This build introduces the first hexagonal campaign milestone and a continuous ambient electrical hum.
 
@@ -20,3 +20,10 @@ NOTES
 - Sound is generated locally using Web Audio; no audio assets or network requests are used.
 - Mobile browsers require a user gesture before audio can start.
 - Progress remains local to this device.
+
+
+V0.5.1 HOTFIX
+- Fixed the missing hint-row element ID that caused puzzle initialization to stop before drawing the board.
+- Added a defensive null check around the hint instruction update.
+- Bumped the service-worker cache name to v0.5.1 so devices replace the previous cached app shell.
+- No puzzle data, coins, campaign progress, or gameplay rules were changed.
