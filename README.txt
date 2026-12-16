@@ -1,4 +1,4 @@
-CIRCUIT MASTER — VERSION 1.1.0 (ENHANCED RELEASE)
+CIRCUIT MASTER — VERSION 1.1.1 (PRODUCTION RELEASE)
 
 DEPLOYMENT
 1. Extract this ZIP.
@@ -29,11 +29,8 @@ SETTINGS
 - Sound effects master toggle, separate ambient electrical hum toggle and optional haptic feedback.
 - Reset all local game progress is available in Settings.
 
-TESTING MODE
-Open the top Campaign pill, choose Campaign, enable Testing mode, then select any campaign level. Testing mode also allows Endless Circuit to be launched before normal campaign completion. Test completions do not change campaign or Endless records, coins or rewards.
-
 SAVE DATA & OFFLINE
-- Existing V0.7.0 campaign coins, stars, best rotations, unlock progress, sound and testing-mode preferences are preserved. The current unfinished puzzle is now autosaved after each meaningful move and restored when the app reopens.
+- Existing V0.7.0 campaign coins, stars, best rotations, unlock progress, and sound preferences are preserved. The current unfinished puzzle is now autosaved after each meaningful move and restored when the app reopens.
 - Endless progress, achievements, settings and the current unfinished puzzle state are stored locally on the device. Reopening the app restores the active board and its rotation/hint counts.
 - Open the site once while online to install the service worker and cache the app shell, then test offline.
 - No backend, accounts, APIs, analytics, advertisements, purchases or external libraries.

@@ -55,7 +55,7 @@
       padding: 4px 2px 0;
       min-height: 36px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
     .logo {
       width: 32px; height: 32px; flex-shrink: 0;
       border: 1px solid #2b6780; border-radius: 9px;
@@ -64,14 +64,22 @@
       box-shadow: 0 0 18px #21c9e928;
     }
     .logo svg { width: 21px; height: 21px; }
-    .brand h1 { font-size: 13px; letter-spacing: .15em; margin: 0; font-weight: 800; white-space: nowrap; }
+    .brand h1 {
+      font-size: clamp(11.5px, 3.4vw, 13.5px);
+      letter-spacing: .13em;
+      margin: 0;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .header-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .pill {
       font: inherit;
       border: 1px solid var(--line);
       background: linear-gradient(145deg, #102436, #0a1825);
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 99px;
       color: #c6dfec;
       font-size: 11px;
@@ -83,14 +91,27 @@
     }
     .pill:hover { border-color: #386b88; }
     .pill:active { transform: translateY(1px); }
-    .pill.coin-pill { cursor: default; color: #f6d28b; border-color: #5b4829; background: linear-gradient(145deg, #241e16, #121821); }
-    .sound-btn { width: 30px; min-width: 30px; padding: 6px 0; text-align: center; font-size: 13px; color: var(--cyan2); }
+    .pill.coin-pill {
+      cursor: default;
+      color: #f6d28b;
+      border-color: #5b4829;
+      background: linear-gradient(145deg, #241e16, #121821);
+      font-variant-numeric: tabular-nums;
+    }
+    .sound-btn {
+      width: 31px; min-width: 31px; height: 28px;
+      padding: 0;
+      display: inline-grid; place-items: center;
+      font-size: 13px; color: var(--cyan2);
+    }
     .sound-btn.muted { color: var(--muted); opacity: .6; }
 
     /* Intro & Stats Bar */
-    .intro { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .intro { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .intro-title { min-width: 0; flex: 1 1 auto; }
+    .intro-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .eyebrow { color: var(--cyan); font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-    .intro h2 { font-size: 19px; margin: 2px 0 0; font-weight: 750; letter-spacing: -.01em; }
+    .intro h2 { font-size: clamp(17px, 4.8vw, 20px); margin: 2px 0 0; font-weight: 750; letter-spacing: -.01em; }
 
     .stats-row {
       display: flex; align-items: center; justify-content: space-between;
@@ -372,8 +393,6 @@
     .map-node.current { border-color: #45e6f7; box-shadow: 0 0 14px #39d9f244; }
     .map-node.locked { opacity: .34; cursor: default; }
 
-    .test-mode-btn { font-size: 11.5px; padding: 8px; margin: 10px 0 2px; border-color: #b98a45; color: #f1ca82; }
-    .test-mode-btn.active { background: #5e4219; color: #fff0c8; border-color: #f1ca82; }
     .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border-bottom: 1px solid #1e3749; font-size: 12px; cursor: pointer; }
     .setting-row input { accent-color: var(--cyan); width: 18px; height: 18px; cursor: pointer; }
     .recovery-choice { width: 100%; margin: 5px 0; }
@@ -431,16 +450,18 @@
       <h1>CIRCUIT MASTER</h1>
     </div>
     <div class="header-controls">
-      <div class="pill coin-pill" id="coinPill" aria-label="Coins">◈ 0</div>
-      <button class="pill sound-btn" id="soundBtn" type="button" aria-label="Toggle sound effects">♫</button>
       <button class="pill" id="levelPill" type="button">CAMPAIGN · 01 / 20</button>
     </div>
   </header>
 
   <section class="intro">
-    <div>
+    <div class="intro-title">
       <div class="eyebrow" id="levelLabel">LEVEL 01</div>
       <h2 id="levelSubtitle">Restore the circuit</h2>
+    </div>
+    <div class="intro-controls">
+      <div class="pill coin-pill" id="coinPill" aria-label="Coins">◈ 0</div>
+      <button class="pill sound-btn" id="soundBtn" type="button" aria-label="Toggle sound effects">♫</button>
     </div>
   </section>
 
@@ -944,7 +965,7 @@
   let boardBuiltFor = '';
 
   const saveKey = 'circuit-master-save-v2';
-  let testMode = localStorage.getItem('cm-test-mode') === 'on';
+  try { localStorage.removeItem('cm-test-mode'); } catch (e) {}
 
   const state = {
     tiles: [], moves: 0, hints: 0, coins: 0, complete: false,
@@ -1455,6 +1476,8 @@
 
     if (result.success && !state.complete) {
       state.complete = true;
+      lastFeedback = 'complete';
+      setMessage('Circuit restored! Power is flowing to every destination.', 'good');
       render();
       sfx('complete');
       try { if (navigator.vibrate && localStorage.getItem('cm-haptics') !== 'off') navigator.vibrate([18, 40, 28]); } catch (e) {}
@@ -1625,19 +1648,11 @@
   function showComplete() {
     const stars = projectedStars();
     const capTiles = state.tiles.filter(t => t.capacitor);
-    const capBonus = (!state.fullReveal && !testMode && capTiles.length > 0 && capTiles.every(t => t.charged)) ? 10 : 0;
+    const capBonus = (!state.fullReveal && capTiles.length > 0 && capTiles.every(t => t.charged)) ? 10 : 0;
 
     $('modalStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     $('resMoves').textContent = state.moves;
     $('resOptimal').textContent = puzzle.optimal;
-
-    if (gameMode === 'endless' && testMode) {
-      $('resReward').textContent = 'TEST';
-      $('resultText').textContent = `Endless Testing Mode · ${state.hints} hints used. Records and coins unchanged.`;
-      $('continueBtn').textContent = 'Next Test Circuit';
-      $('completeOverlay').classList.add('show');
-      return;
-    }
 
     if (gameMode === 'endless') {
       state.endlessSolved++;
@@ -1658,14 +1673,6 @@
       $('resReward').textContent = `+${reward} ◈`;
       $('resultText').textContent = `Endless Circuit #${endlessPuzzleNumber} cleared${capBonus ? ' (includes +10 ◈ capacitor surge bonus)' : ''}!`;
       $('continueBtn').textContent = 'Next Endless Circuit';
-      $('completeOverlay').classList.add('show');
-      return;
-    }
-
-    if (testMode) {
-      $('resReward').textContent = 'TEST';
-      $('resultText').textContent = `Campaign Testing Mode · ${state.hints} hints used. Normal records unchanged.`;
-      $('continueBtn').textContent = currentLevel < 20 ? 'Next Test Level' : 'Campaign Map';
       $('completeOverlay').classList.add('show');
       return;
     }
@@ -1722,7 +1729,7 @@
       $('hubSubtitle').textContent = '20 handcrafted circuits with hexagonal milestones at 10 & 20.';
       const nodes = Array.from({ length: 20 }, (_, i) => {
         const n = i + 1;
-        const unlocked = testMode || n <= state.unlocked;
+        const unlocked = n <= state.unlocked;
         const stars = Number(state.stars[n] || 0);
         const isHex = LEVELS[n]?.hex;
         return `<button class="map-node ${gameMode === 'campaign' && n === currentLevel ? 'current' : ''} ${unlocked ? 'unlocked' : 'locked'}" type="button" data-level="${n}" ${unlocked ? '' : 'disabled'}>
@@ -1739,7 +1746,6 @@
           <div class="hub-stat"><span>Total stars</span><b>${Object.values(state.stars).reduce((a, b) => a + Number(b || 0), 0)} / 60</b></div>
           <div class="hub-stat"><span>Balance</span><b>◈ ${state.coins}</b></div>
           <p>Latest ledger: ${lastTx ? `${lastTx.delta > 0 ? '+' : ''}${lastTx.delta} ◈ (${lastTx.reason})` : 'No coin activity yet.'}</p>
-          <button class="btn test-mode-btn ${testMode ? 'active' : ''}" type="button" id="testModeBtn">Testing Mode: ${testMode ? 'ON' : 'OFF'}</button>
         </div>
         <div class="map-grid">${nodes}</div>`;
 
@@ -1750,15 +1756,10 @@
         $('hubOverlay').classList.remove('show');
         restart();
       }));
-      $('testModeBtn').onclick = () => {
-        testMode = !testMode;
-        localStorage.setItem('cm-test-mode', testMode ? 'on' : 'off');
-        renderHub('campaign');
-      };
     } else if (page === 'endless') {
       $('hubTitle').textContent = 'Endless Circuit';
       $('hubSubtitle').textContent = 'Procedural networks featuring diodes, switches, capacitors & hex milestones.';
-      const canPlay = state.campaignFinished || Number(state.stars[20] || 0) > 0 || testMode;
+      const canPlay = state.campaignFinished || Number(state.stars[20] || 0) > 0;
       content.innerHTML = `
         <div class="hub-card">
           <h4>Personal Endless Record</h4>
@@ -1768,7 +1769,7 @@
           <div class="hub-stat"><span>Stars earned</span><b>${state.endlessStars} ★</b></div>
           <div class="hub-stat"><span>Current tier</span><b>${difficultyName(state.endlessLevel)}</b></div>
           <button class="btn primary" type="button" id="startEndless" ${canPlay ? '' : 'disabled'}>
-            ${testMode ? 'Launch Endless (Testing)' : canPlay ? (state.endlessSolved ? `Continue Circuit #${state.endlessLevel}` : 'Start Endless Circuit') : 'Clear Campaign Level 20 to Unlock'}
+            ${canPlay ? (state.endlessSolved ? `Continue Circuit #${state.endlessLevel}` : 'Start Endless Circuit') : 'Clear Campaign Level 20 to Unlock'}
           </button>
         </div>`;
       $('startEndless').onclick = () => {
@@ -2084,13 +2085,9 @@
   $('continueBtn').addEventListener('click', () => {
     $('completeOverlay').classList.remove('show');
     if (gameMode === 'endless') {
-      if (testMode) endlessPuzzleNumber++;
-      else endlessPuzzleNumber = state.endlessLevel;
+      endlessPuzzleNumber = state.endlessLevel;
       window.cmCurrentEndless = makeEndlessPuzzle(endlessPuzzleNumber);
       restart();
-    } else if (testMode) {
-      if (currentLevel < 20) { currentLevel++; restart(); }
-      else openHub('campaign');
     } else if (currentLevel < 20) {
       currentLevel++;
       restart();
@@ -2163,6 +2160,7 @@
     render();
 
     if (state.complete) {
+      setMessage('Circuit restored! Power is flowing to every destination.', 'good');
       $('modalStars').textContent = '★★★';
       $('resMoves').textContent = state.moves;
       $('resOptimal').textContent = puzzle.optimal;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'circuit-master-v1.1.0';
+const CACHE_NAME = 'circuit-master-v1.1.1';
 const APP_SHELL = [
   './',
   './index.html',
