@@ -1,29 +1,33 @@
-CIRCUIT MASTER — BUILD 0.5.1
+CIRCUIT MASTER — BUILD 0.6.0
 
-This build introduces the first hexagonal campaign milestone and a continuous ambient electrical hum.
+FILES
+- index.html             Game interface, campaign puzzles, logic and synthesized audio
+- manifest.webmanifest   Installable PWA metadata
+- sw.js                  Offline app-shell caching
+- icon.svg               Vector app icon
+- icon-192.png           Android install icon
+- icon-512.png           High-resolution install icon
 
-WHAT'S NEW
-- Level 10: first hexagonal circuit board, with six connection directions and 60-degree clockwise rotation.
-- Hexagonal tile silhouettes and six-direction wire artwork.
-- Ambient low electrical hum begins after the first gameplay interaction. It subtly increases when power is flowing and fades when the app is backgrounded or sound is muted.
-- Existing sound toggle controls both effects and ambient hum.
-- Levels 1–9 remain square and retain 90-degree rotation.
-- Campaign unlock now reaches Level 10.
-
-DEPLOY
+DEPLOY TO GITHUB PAGES
 1. Replace the existing project files in your GitHub repository root.
-2. Open the HTTPS GitHub Pages URL in Chrome and refresh.
-3. If the old version remains cached, close the app and reopen it after a short wait.
-4. Open once online to cache the new app shell; then test offline.
+2. Confirm GitHub Pages deploys from the main branch / root.
+3. Open the published HTTPS URL in Chrome on Android and refresh.
+4. If the old version remains, close all app tabs and reopen the installed app.
+
+WHAT'S NEW IN 0.6.0
+- Campaign Levels 11–15 added.
+- Level 10 hex-direction mapping corrected. Axial coordinates are now translated to the rendered six-direction grid consistently.
+- Ambient electrical hum rebuilt to resume safely after Android browser audio suspension, use phone-speaker-friendly frequencies, and increase to a more audible but restrained level.
+- Hum volume follows circuit power flow, fades in/out, and respects the sound toggle.
+- Testing mode added to the campaign map. Turn it ON to select any currently built level (1–15) without completing earlier levels. Turn it OFF to restore normal sequential campaign restrictions.
+- Testing mode does not grant stars, coins, or campaign unlocks by itself. Only completing a level changes normal progression.
+- Existing campaign saves, stars, best rotations and coins are preserved.
+
+TEST MODE
+Open the campaign map and tap "Testing mode: OFF" to turn it ON. Select any available built level. Turn it OFF whenever you want to resume normal campaign progression. The setting is stored locally on this device.
 
 NOTES
-- Sound is generated locally using Web Audio; no audio assets or network requests are used.
-- Mobile browsers require a user gesture before audio can start.
-- Progress remains local to this device.
-
-
-V0.5.1 HOTFIX
-- Fixed the missing hint-row element ID that caused puzzle initialization to stop before drawing the board.
-- Added a defensive null check around the hint instruction update.
-- Bumped the service-worker cache name to v0.5.1 so devices replace the previous cached app shell.
-- No puzzle data, coins, campaign progress, or gameplay rules were changed.
+- Audio begins after a user gesture, as required by mobile browser policies.
+- Levels 16–20 are not yet built.
+- Progress is stored locally on this device. Uninstalling or clearing site data removes it.
+- No backend, accounts, ads, analytics, external dependencies or network calls are used by the game.
