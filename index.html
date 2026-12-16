@@ -84,7 +84,7 @@
   const HEX_DIRS=['E','SE','SW','W','NW','NE'];
   const HEX_VECTORS={E:[0,1],SE:[1,1],SW:[1,0],W:[0,-1],NW:[-1,-1],NE:[-1,0]};
   const HEX_OPP={E:'W',SE:'NW',SW:'NE',W:'E',NW:'SE',NE:'SW'};
-  const HEX_BASE={straight:['E','W'],corner:['E','SE'],tee:['W','NW','SE'],cross:['E','SE','SW','W','NW','NE']};
+  const HEX_BASE={straight:['E','W'],corner:['E','SE'],tee:['W','NW','SE'],teeAlt:['E','SW','NW'],cornerAlt:['E','SW'],cross:['E','SE','SW','W','NW','NE']};
   const LEVEL_PATHS=[
     null,
     [[2,0],[2,1],[2,2],[2,3],[2,4]],
@@ -136,7 +136,7 @@
         if(BASE[type].map(d=>DIRS[(DIRS.indexOf(d)+rot)%4]).sort().join('')===wanted){target=rot;break;}
       }
       const offset=(def.scramble[id]||0)%4, rot=(target+offset)%4;
-      const steps=type==='straight'?((target-rot+4)%2):((target-rot+4)%4);
+      const steps=type==='cross'?0:type==='straight'?((target-rot+4)%2):((target-rot+4)%4);
       optimal+=steps;
       tiles.push({r:n.r,c:n.c,type,rot});
     }
@@ -144,6 +144,27 @@
     const sourcePort=dir(def.source,links[def.source][0]);
     const bulbs=def.bulbs.map(id=>({r:nodes[id].r,c:nodes[id].c,port:dir(id,links[id][0])}));
     return {rows:5,cols:5,optimal,source:{r:src.r,c:src.c,port:sourcePort},bulbs,tiles};
+  }
+
+
+  function makeHexGraphPuzzle(def){
+    const nodes={};for(const [id,q,r,kind] of def.nodes)nodes[id]={id,q,r,kind};
+    const links={};Object.keys(nodes).forEach(id=>links[id]=[]);
+    for(const [a,b] of def.edges){links[a].push(b);links[b].push(a);}
+    const dir=(a,b)=>{const dr=nodes[b].r-nodes[a].r,dc=(nodes[b].q+nodes[b].r)-(nodes[a].q+nodes[a].r);return HEX_DIRS.find(d=>HEX_VECTORS[d][0]===dr&&HEX_VECTORS[d][1]===dc)||null;};
+    const pos=n=>({r:n.r+2,c:n.q+n.r+2});
+    const tiles=[];let optimal=0;
+    for(const id of Object.keys(nodes)){const n=nodes[id];if(n.kind!=='wire')continue;const ds=links[id].map(other=>dir(id,other));
+      const delta=ds.length===2?(HEX_DIRS.indexOf(ds[0])-HEX_DIRS.indexOf(ds[1])+6)%6:0;const type=ds.length===3?'teeAlt':ds.length===2?(delta===3?'straight':(delta===1||delta===5?'corner':'cornerAlt')):'cross';
+      const wanted=ds.slice().sort().join('');let target=0;
+      for(let rot=0;rot<6;rot++)if(HEX_BASE[type].map(d=>HEX_DIRS[(HEX_DIRS.indexOf(d)+rot)%6]).sort().join('')===wanted){target=rot;break;}
+      const offset=(def.scramble[id]||0)%6,rot=(target+offset)%6;
+      optimal+=(type==='corner'||type==='cornerAlt')?(6-offset)%6:(3-(offset%3))%3;
+      tiles.push({...pos(n),type,rot});
+    }
+    const source=pos(nodes[def.source]),bulbs=def.bulbs.map(id=>({...pos(nodes[id]),port:dir(id,links[id][0])}));
+    const validCells=Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>{const q=c-r,rr=r-2;return Math.abs(q)<=2&&Math.abs(rr)<=2&&Math.abs(q+rr)<=2?`${r},${c}`:null;}).filter(Boolean)).flat();
+    return {rows:5,cols:5,hex:true,validCells,source:{...source,port:dir(def.source,links[def.source][0])},bulbs,tiles,optimal};
   }
 
   function makeHexPuzzle(){
@@ -179,14 +200,19 @@
     12:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']],scramble:{A:3,T1:1,L:2,U:3,T2:1,R:2}}),
     13:makeGraphPuzzle({source:'S',bulbs:['B1','B2'],nodes:[['S',4,4,'source'],['A',3,4,'wire'],['T',2,4,'wire'],['U',1,4,'wire'],['B1',0,4,'bulb'],['L',2,3,'wire'],['M',2,2,'wire'],['N',1,2,'wire'],['B2',0,2,'bulb']],edges:[['S','A'],['A','T'],['T','U'],['U','B1'],['T','L'],['L','M'],['M','N'],['N','B2']],scramble:{A:1,T:2,U:3,L:1,M:3,N:2}}),
     14:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']],scramble:{A:2,T1:3,L:1,U:2,T2:1,R:3}}),
-    15:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['L2',0,1,'wire'],['B2',0,0,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','L2'],['L2','B2'],['T2','R'],['R','B3']],scramble:{A:2,T1:1,L:3,U:2,T2:3,L2:1,R:2}})
+    15:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['L2',0,1,'wire'],['B2',0,0,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']],edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','L2'],['L2','B2'],['T2','R'],['R','B3']],scramble:{A:2,T1:1,L:3,U:2,T2:3,L2:1,R:2}}),
+    16:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3'],nodes:[['S',0,1,'source'],['A',1,1,'wire'],['B',2,1,'wire'],['X',3,1,'wire'],['B1',3,0,'bulb'],['R1',3,2,'wire'],['R2',3,3,'wire'],['B2',3,4,'bulb'],['B3',4,1,'bulb']],edges:[['S','A'],['A','B'],['B','X'],['X','B1'],['X','R1'],['R1','R2'],['R2','B2'],['X','B3']],scramble:{A:2,B:1,X:3,R1:2,R2:1}}),
+    17:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3','B4'],nodes:[['S',0,1,'source'],['A',1,1,'wire'],['B',2,1,'wire'],['X',3,1,'wire'],['B1',3,0,'bulb'],['B2',4,1,'bulb'],['R',3,2,'wire'],['T',3,3,'wire'],['B3',2,3,'bulb'],['B4',4,3,'bulb']],edges:[['S','A'],['A','B'],['B','X'],['X','B1'],['X','B2'],['X','R'],['R','T'],['T','B3'],['T','B4']],scramble:{A:3,B:1,X:2,R:3,T:1}}),
+    18:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3','B4','B5'],nodes:[['S',4,1,'source'],['A',3,1,'wire'],['X1',2,1,'wire'],['B1',2,0,'bulb'],['U1',1,1,'wire'],['B2',0,1,'bulb'],['M',2,2,'wire'],['X2',2,3,'wire'],['U2',1,3,'wire'],['B3',0,3,'bulb'],['B4',2,4,'bulb'],['D2',3,3,'wire'],['B5',4,3,'bulb']],edges:[['S','A'],['A','X1'],['X1','B1'],['X1','U1'],['U1','B2'],['X1','M'],['M','X2'],['X2','U2'],['U2','B3'],['X2','B4'],['X2','D2'],['D2','B5']],scramble:{A:2,X1:1,U1:3,M:2,X2:3,U2:1,D2:2}}),
+    19:makeGraphPuzzle({source:'S',bulbs:['B1','B2','B3','B4','B5'],nodes:[['S',4,0,'source'],['A',4,1,'wire'],['B',3,1,'wire'],['X1',2,1,'wire'],['B1',2,0,'bulb'],['U1',1,1,'wire'],['B2',0,1,'bulb'],['M',2,2,'wire'],['X2',2,3,'wire'],['U2',1,3,'wire'],['B3',0,3,'bulb'],['B4',2,4,'bulb'],['D2',3,3,'wire'],['B5',4,3,'bulb']],edges:[['S','A'],['A','B'],['B','X1'],['X1','B1'],['X1','U1'],['U1','B2'],['X1','M'],['M','X2'],['X2','U2'],['U2','B3'],['X2','B4'],['X2','D2'],['D2','B5']],scramble:{A:1,B:3,X1:2,U1:1,M:3,X2:1,U2:2,D2:3}}),
+    20:makeHexGraphPuzzle({source:'S',bulbs:['B1','B2','B3','B4'],nodes:[['S',1,-2,'source'],['A',0,-1,'wire'],['T1',0,0,'wire'],['T2',1,0,'wire'],['B1',2,-1,'bulb'],['B2',1,1,'bulb'],['L',-1,1,'wire'],['B3',-2,1,'bulb'],['B4',-1,2,'bulb']],edges:[['S','A'],['A','T1'],['T1','T2'],['T2','B1'],['T2','B2'],['T1','L'],['L','B3'],['L','B4']],scramble:{A:2,T1:1,T2:3,L:2}})
   };
   let currentLevel=1;
   let puzzle=LEVELS[currentLevel];
   let state={tiles:[],moves:0,hints:0,coins:0,complete:false,powered:new Set(),bulbsPowered:0,selected:null,justRotated:null,unlocked:1,stars:{},best:{}};
   const saveKey='circuit-master-save-v2';
   let testMode=localStorage.getItem('cm-test-mode')==='on';
-  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('circuit-master-save-v1')||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;state.unlocked=Math.max(1,Math.min(15,Number(d.unlocked)||1));state.stars=d.stars&&typeof d.stars==='object'?d.stars:{};state.best=d.best&&typeof d.best==='object'?d.best:{};const legacyBest=Number(localStorage.getItem('cm-best-1'));if(Number.isFinite(legacyBest)&&legacyBest>0&&!state.best[1]){state.best[1]=legacyBest;if(legacyBest<=10){state.stars[1]=3;state.unlocked=Math.max(state.unlocked,2);}}}catch(e){state.coins=0;}}
+  function load(){try{const d=JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('circuit-master-save-v1')||'{}');state.coins=Number.isFinite(d.coins)?d.coins:0;state.unlocked=Math.max(1,Math.min(20,Number(d.unlocked)||1));state.stars=d.stars&&typeof d.stars==='object'?d.stars:{};state.best=d.best&&typeof d.best==='object'?d.best:{};if(Number(state.stars[15]||0)>0)state.unlocked=Math.max(state.unlocked,16);const legacyBest=Number(localStorage.getItem('cm-best-1'));if(Number.isFinite(legacyBest)&&legacyBest>0&&!state.best[1]){state.best[1]=legacyBest;if(legacyBest<=10){state.stars[1]=3;state.unlocked=Math.max(state.unlocked,2);}}}catch(e){state.coins=0;}}
   function persist(){try{localStorage.setItem(saveKey,JSON.stringify({coins:state.coins,unlocked:state.unlocked,stars:state.stars,best:state.best,version:2}));}catch(e){}}
   function ports(tile){const dirs=puzzle.hex?HEX_DIRS:DIRS,base=puzzle.hex?HEX_BASE:BASE;return base[tile.type].map(d=>dirs[(dirs.indexOf(d)+tile.rot)%(puzzle.hex?6:4)]);}
   function tileAt(r,c){return state.tiles.find(t=>t.r===r&&t.c===c);}
@@ -222,13 +248,13 @@
   function update(){const result=evaluate();if(humNodes)setHum(result.powered.size?0.72:0.42);state.powered=result.powered;state.bulbsPowered=result.reachedBulbs.size;render();if(result.success&&!state.complete){state.complete=true;sfx('complete');const old=Number(localStorage.getItem('cm-best-1')||Infinity);if(state.moves<old)localStorage.setItem('cm-best-1',String(state.moves));setTimeout(()=>showComplete(),450);}else if(result.invalid){if(lastFeedback!=='mismatch')sfx('mismatch');lastFeedback='mismatch';setMessage('A live connection is mismatched. Check the adjacent terminals.','warn');}else if(state.bulbsPowered){if(lastFeedback!=='power')sfx('power');lastFeedback='power';setMessage('Power is flowing. Keep connecting the circuit.','good');}else{lastFeedback='';setMessage('Connect the battery to the bulb.','');}}
   function rotate(tile){if(state.complete||!tile)return;const before=ports(tile).slice().sort().join('');const next=(tile.rot+1)%(puzzle.hex?6:4);const after=ports({...tile,rot:next}).slice().sort().join('');state.selected=`${tile.r},${tile.c}`;if(before===after){tile.rot=next;render();setTimeout(()=>{state.selected=null;render();},170);return;}tile.rot=next;state.justRotated=`${tile.r},${tile.c}`;state.moves++;sfx('rotate');try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}update();setTimeout(()=>{state.selected=null;state.justRotated=null;render();},180);}
   function setMessage(t,kind){const m=$('message');m.textContent=t;m.className='message '+(kind||'');}
-  function restart(){puzzle=LEVELS[currentLevel]||LEVELS[5];state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');$('levelLabel').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')}`;$('board').setAttribute('aria-label',puzzle.hex?'Hexagonal circuit puzzle board':'Circuit puzzle board');$('board').closest('.board-shell').querySelector('.board-top b').innerHTML=puzzle.hex?'HEX CIRCUIT <span style="color:var(--cyan)">/</span> 19 TILES':'POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05';$('hint-row-text')?.remove();const hintRow=$('hint-row');if(hintRow&&hintRow.querySelector('span'))hintRow.querySelector('span').textContent=puzzle.hex?'Tap a wire to rotate 60° clockwise.':'Tap a wire to rotate clockwise.';update();}
+  function restart(){puzzle=LEVELS[currentLevel]||LEVELS[5];state.tiles=puzzle.tiles.map(t=>({...t}));state.moves=0;state.hints=0;state.complete=false;state.selected=null;state.powered=new Set();state.bulbsPowered=0;$('completeOverlay').classList.remove('show');$('levelLabel').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')}`;$('board').setAttribute('aria-label',puzzle.hex?'Hexagonal circuit puzzle board':'Circuit puzzle board');$('board').closest('.board-shell').querySelector('.board-top b').innerHTML=puzzle.hex?(currentLevel===20?'HEX CIRCUIT <span style="color:var(--cyan)">/</span> FINAL CHALLENGE':'HEX CIRCUIT <span style="color:var(--cyan)">/</span> 19 TILES'):'POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05';$('hint-row-text')?.remove();const hintRow=$('hint-row');if(hintRow&&hintRow.querySelector('span'))hintRow.querySelector('span').textContent=puzzle.hex?'Tap a wire to rotate 60° clockwise.':'Tap a wire to rotate clockwise.';update();}
   function showComplete(){
     const diff=state.moves-puzzle.optimal;
     const stars=state.hints>=3?1:state.hints>0?2:state.moves<=puzzle.optimal+2?3:state.moves<=puzzle.optimal+5?2:1;
     if(testMode){
       $('resultText').textContent=`TEST MODE · ${state.moves} rotations · ${puzzle.optimal} optimal · ${stars} stars. No campaign records or coins changed.`;
-      $('continueBtn').textContent=currentLevel<15?'Next test level':'Campaign map';
+      $('continueBtn').textContent=currentLevel<20?'Next test level':'Campaign map';
       $('completeOverlay').classList.add('show');
       return;
     }
@@ -236,10 +262,10 @@
     const improved=stars>oldStars,firstClear=!oldStars;
     const reward=firstClear?(stars===3?100:stars===2?80:50):improved?(stars-oldStars===1?(oldStars===1?30:20):50):0;
     state.stars[currentLevel]=Math.max(oldStars,stars);state.best[currentLevel]=Math.min(oldBest,state.moves);
-    state.unlocked=Math.max(state.unlocked,Math.min(15,currentLevel+1));
+    state.unlocked=Math.max(state.unlocked,Math.min(20,currentLevel+1));
     state.coins+=reward;persist();$('coinPill').textContent=`◈ ${state.coins}`;
     $('resultText').textContent=`${state.moves} rotations · ${puzzle.optimal} optimal · ${stars} stars${reward?` · +${reward} coins`: ' · No new coin reward'}.`;
-    $('continueBtn').textContent=currentLevel<15?'Next level':'Campaign map';
+    $('continueBtn').textContent=currentLevel<20?'Next level':'Campaign complete · Map';
     $('completeOverlay').classList.add('show');
   }
   function showMap(){
@@ -250,7 +276,7 @@
     $('mapGrid').querySelectorAll('[data-level]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.level);if(!LEVELS[n])return;currentLevel=n;$('mapOverlay').classList.remove('show');restart();}));
   }
   function hint(){if(state.complete)return;startHum();if(state.coins<50){setMessage('Not enough coins for a hint.','warn');return;}state.coins-=50;state.hints++;sfx('hint');persist();render();const unsolved=state.tiles.find(t=>!state.powered.has(`${t.r},${t.c}`));if(unsolved){state.selected=`${unsolved.r},${unsolved.c}`;setMessage(`Hint ${state.hints}: inspect the highlighted ${unsolved.type} tile and its neighbouring connections.`,'warn');render();}else setMessage('Follow the illuminated path toward the destination.','warn');}
-  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{$('completeOverlay').classList.remove('show');if(currentLevel<15){currentLevel++;restart();}else showMap();});$('levelPill').addEventListener('click',showMap);$('mapClose').addEventListener('click',()=>$('mapOverlay').classList.remove('show'));
+  $('restartBtn').addEventListener('click',restart);$('hintBtn').addEventListener('click',hint);$('closeResultBtn').addEventListener('click',()=>$('completeOverlay').classList.remove('show'));$('continueBtn').addEventListener('click',()=>{$('completeOverlay').classList.remove('show');if(currentLevel<20){currentLevel++;restart();}else showMap();});$('levelPill').addEventListener('click',showMap);$('mapClose').addEventListener('click',()=>$('mapOverlay').classList.remove('show'));
 
   // Lightweight offline sound effects. AudioContext is created only after a user gesture.
   let audioCtx=null, soundOn=localStorage.getItem('cm-sound')!=='off',humNodes=null,humLevel=0;

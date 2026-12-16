@@ -1,4 +1,4 @@
-CIRCUIT MASTER — BUILD 0.6.0
+CIRCUIT MASTER — BUILD 0.7.0
 
 FILES
 - index.html             Game interface, campaign puzzles, logic and synthesized audio
@@ -14,20 +14,20 @@ DEPLOY TO GITHUB PAGES
 3. Open the published HTTPS URL in Chrome on Android and refresh.
 4. If the old version remains, close all app tabs and reopen the installed app.
 
-WHAT'S NEW IN 0.6.0
-- Campaign Levels 11–15 added.
-- Level 10 hex-direction mapping corrected. Axial coordinates are now translated to the rendered six-direction grid consistently.
-- Ambient electrical hum rebuilt to resume safely after Android browser audio suspension, use phone-speaker-friendly frequencies, and increase to a more audible but restrained level.
-- Hum volume follows circuit power flow, fades in/out, and respects the sound toggle.
-- Testing mode added to the campaign map. Turn it ON to select any currently built level (1–15) without completing earlier levels. Turn it OFF to restore normal sequential campaign restrictions.
-- Testing mode does not grant stars, coins, or campaign unlocks by itself. Only completing a level changes normal progression.
-- Existing campaign saves, stars, best rotations and coins are preserved.
+WHAT'S NEW IN 0.7.0
+- Campaign Levels 16–19 added, introducing four-way cross-junctions and increasingly complex multi-branch networks.
+- Level 20 added as the campaign's final hexagonal challenge, with four destinations and six-direction tile rotation.
+- Hexagonal finale uses a dedicated three-arm junction geometry while preserving the already-tested Level 10 component geometry.
+- Corrected optimal-move calculations for square cross tiles (they do not rotate into a different connection pattern).
+- Campaign unlock progression now extends through Level 20.
+- Campaign completion is recorded after Level 20. The next release will add Endless Circuit.
+- Testing mode remains available and now supports all built levels through Level 20. Test-mode completions do not grant coins, stars, best scores or campaign unlocks.
+- Existing campaign saves, coins, stars, best rotations, sound preference and testing-mode preference are preserved. If Level 15 was already cleared normally, Level 16 is automatically unlocked.
 
 TEST MODE
-Open the campaign map and tap "Testing mode: OFF" to turn it ON. Select any available built level. Turn it OFF whenever you want to resume normal campaign progression. The setting is stored locally on this device.
+Open the campaign map and turn Testing mode ON. Any currently built level (1–20) can then be selected. Turn it OFF to return to normal sequential campaign restrictions.
 
 NOTES
-- Audio begins after a user gesture, as required by mobile browser policies.
-- Levels 16–20 are not yet built.
+- Sound effects and the ambient electrical hum are generated locally. Audio starts after a user gesture, as required by mobile browser policies.
 - Progress is stored locally on this device. Uninstalling or clearing site data removes it.
 - No backend, accounts, ads, analytics, external dependencies or network calls are used by the game.
