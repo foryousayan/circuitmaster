@@ -1,0 +1,2191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="application-name" content="Circuit Master">
+  <meta name="description" content="Circuit Master — connect the circuit and illuminate the path.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Circuit Master</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111d;
+      --panel: #0d1c2b;
+      --panel2: #102438;
+      --line: #1d3a50;
+      --cyan: #39d9f2;
+      --cyan2: #8af3ff;
+      --amber: #e2a254;
+      --text: #e9f5fb;
+      --muted: #8da8ba;
+      --green: #55e0ae;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(ellipse at 50% -15%, #193b52 0, #091725 45%, var(--bg) 80%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+    }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .app {
+      width: min(100%, 600px);
+      padding: max(8px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px 0;
+      min-height: 36px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border: 1px solid #2b6780; border-radius: 9px;
+      background: linear-gradient(145deg, #173a50, #091724);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px #21c9e928;
+    }
+    .logo svg { width: 21px; height: 21px; }
+    .brand h1 { font-size: 13px; letter-spacing: .15em; margin: 0; font-weight: 800; white-space: nowrap; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .pill {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, #102436, #0a1825);
+      padding: 6px 10px;
+      border-radius: 99px;
+      color: #c6dfec;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color .15s, transform .1s, box-shadow .15s;
+    }
+    .pill:hover { border-color: #386b88; }
+    .pill:active { transform: translateY(1px); }
+    .pill.coin-pill { cursor: default; color: #f6d28b; border-color: #5b4829; background: linear-gradient(145deg, #241e16, #121821); }
+    .sound-btn { width: 30px; min-width: 30px; padding: 6px 0; text-align: center; font-size: 13px; color: var(--cyan2); }
+    .sound-btn.muted { color: var(--muted); opacity: .6; }
+
+    /* Intro & Stats Bar */
+    .intro { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .eyebrow { color: var(--cyan); font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .intro h2 { font-size: 19px; margin: 2px 0 0; font-weight: 750; letter-spacing: -.01em; }
+
+    .stats-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0b1a28aa; border: 1px solid #183246; border-radius: 11px;
+      padding: 6px 12px; gap: 10px;
+    }
+    .stats { display: flex; align-items: center; gap: 16px; }
+    .stat { display: flex; align-items: baseline; gap: 6px; }
+    .stat span { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+    .stat strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .stat:first-child strong { font-size: 18px; color: var(--cyan2); }
+    .star-preview { font-size: 13px; color: #f4c86a; letter-spacing: 2px; user-select: none; }
+
+    /* Board Shell */
+    .board-shell {
+      background:
+        radial-gradient(circle at 50% 0%, #1c425a33, transparent 65%),
+        linear-gradient(145deg, #12293a, #081521 75%);
+      border: 1px solid #264a60;
+      border-radius: 18px;
+      padding: 11px;
+      box-shadow: 0 14px 40px #0008, inset 0 1px #ffffff12;
+      position: relative;
+      transition: border-color .25s, box-shadow .35s;
+    }
+    .board-shell.solved {
+      border-color: #3fe0b5;
+      box-shadow: 0 14px 45px #0008, 0 0 28px #39d9f233, inset 0 1px #8af3ff44;
+    }
+    .board-shell.fault {
+      border-color: #9e4747;
+    }
+    .board-top { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px; }
+    .board-top b { color: #dcecf4; font-size: 10px; letter-spacing: .08em; }
+    .board-top span { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .05em; }
+    .board-top span.state-good { color: var(--cyan2); }
+    .board-top span.state-warn { color: var(--danger); }
+    .board-top span.state-done { color: var(--green); }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      touch-action: manipulation;
+      max-width: 470px;
+      margin: auto;
+      aspect-ratio: 1;
+      position: relative;
+    }
+
+    /* Cells */
+    .cell {
+      position: relative;
+      padding: 0;
+      border-radius: 10px;
+      min-width: 0; min-height: 0;
+      border: 1px solid #264457;
+      background: linear-gradient(145deg, #173247, #0c1c29 78%);
+      box-shadow: inset 0 1px 2px #ffffff14, inset 0 -3px 6px #0006, 0 2px 0 #050d15;
+      display: grid; place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color .18s, box-shadow .18s, filter .15s, transform .1s;
+    }
+    .cell:focus-visible {
+      outline: 2px solid var(--cyan2);
+      outline-offset: 1px;
+      z-index: 2;
+    }
+    .cell.interactive:hover { border-color: #3c6e8c; filter: brightness(1.08); }
+    .cell.interactive:active { transform: scale(0.96); filter: brightness(1.18); }
+
+    .cell.empty {
+      background: radial-gradient(circle at 50% 50%, #102435 0%, #0a1722 100%);
+      border-color: #172e3f;
+      box-shadow: inset 0 1px 5px #0008;
+      cursor: default;
+    }
+    .cell.empty::after {
+      content: ''; width: 4px; height: 4px; border-radius: 50%;
+      background: #1d394d; opacity: .65;
+    }
+    .cell.blocked {
+      background: repeating-linear-gradient(135deg, #2d2422 0 6px, #1b191b 6px 12px);
+      border-color: #705038;
+      cursor: not-allowed;
+    }
+    .cell.fixed {
+      border-color: #876742;
+      background: linear-gradient(145deg, #363028, #14222e 80%);
+      cursor: default;
+    }
+    .cell.endpoint-cell { cursor: default; }
+
+    .cell.selected, .cell.hint-glow {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px #39d9f255, 0 0 16px #39d9f244, inset 0 0 12px #39d9f228;
+    }
+    .cell.hint-glow {
+      animation: hint-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes hint-pulse {
+      0%, 100% { box-shadow: 0 0 0 2px #f2c97944, 0 0 14px #f2c97933; border-color: #f2c979; }
+      50% { box-shadow: 0 0 0 3px #f2c979aa, 0 0 22px #f2c97977; border-color: #ffe5a8; }
+    }
+    .cell.powered {
+      border-color: #2ecae0;
+      background: linear-gradient(145deg, #173d54, #0d2233 78%);
+      box-shadow: 0 0 14px #2adcf03d, inset 0 0 14px #21cfe526;
+    }
+    .cell.mismatched {
+      border-color: var(--danger);
+      box-shadow: 0 0 12px #ff6b6b55, inset 0 0 10px #ff6b6b28;
+    }
+    .cell.capacitor-charged {
+      border-color: #e0aa52;
+      box-shadow: 0 0 15px #dba34b55, inset 0 0 13px #dba34b33;
+    }
+
+    .cell svg.tile-svg {
+      width: 90%; height: 90%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .cell svg.tile-svg .rot-group {
+      transform-origin: 50px 50px;
+      transition: transform .17s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    /* Animated current flow on powered wires */
+    .flow-dash {
+      stroke-dasharray: 5 9;
+      animation: current-flow .85s linear infinite;
+    }
+    @keyframes current-flow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    .fault-dot {
+      animation: fault-blink .65s ease-in-out infinite alternate;
+    }
+    @keyframes fault-blink {
+      from { opacity: .45; transform: scale(.88); transform-origin: center; }
+      to { opacity: 1; transform: scale(1.18); transform-origin: center; }
+    }
+
+    .cell .part-label {
+      position: absolute; bottom: 2px; right: 4px;
+      font-size: 7px; font-weight: 700;
+      color: #d4e8f2cc; letter-spacing: .05em;
+      background: #06121cbb; padding: 1px 3px; border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Hexagonal Board Styling */
+    .board.hex-board {
+      aspect-ratio: 1.08;
+      gap: 3px;
+      padding: 4px 10px;
+    }
+    .hex-board .cell.hex-cell {
+      clip-path: polygon(50% 2%, 96% 26%, 96% 74%, 50% 98%, 4% 74%, 4% 26%);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: translateX(calc((2 - var(--hex-row)) * 50%));
+      margin-top: -5%;
+      margin-bottom: -5%;
+    }
+    .hex-board .cell.hex-cell.empty::after { display: none; }
+    .hex-board .cell.hex-cell .part-label {
+      bottom: 13%; right: 50%; transform: translateX(50%);
+      font-size: 6.5px;
+    }
+
+    /* Progress Bar */
+    .progress {
+      display: flex; align-items: center; gap: 10px;
+      background: #0b1b29; border: 1px solid var(--line);
+      border-radius: 11px; padding: 8px 12px;
+    }
+    .progress-head { display: flex; align-items: center; gap: 8px; font-size: 11px; flex-shrink: 0; }
+    .progress-head span { color: var(--muted); }
+    .progress-head strong { font-variant-numeric: tabular-nums; color: var(--text); }
+    .bar { flex: 1; height: 6px; border-radius: 9px; background: #162e3f; overflow: hidden; }
+    .bar > i {
+      display: block; height: 100%; width: 0;
+      background: linear-gradient(90deg, #219fc7, var(--cyan2));
+      box-shadow: 0 0 10px var(--cyan);
+      border-radius: 9px; transition: width .28s ease;
+    }
+
+    /* Action Buttons */
+    .actions { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; }
+    .btn {
+      font: inherit;
+      border: 1px solid #2b5065;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #15354a, #0d2233);
+      color: var(--text);
+      padding: 10px 12px;
+      font-weight: 650;
+      font-size: 12px;
+      letter-spacing: .02em;
+      min-height: 41px;
+      cursor: pointer;
+      transition: filter .15s, transform .1s, opacity .15s, border-color .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: #467d9c; filter: brightness(1.07); }
+    .btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(1.14); }
+    .btn:disabled { opacity: .42; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, #1da0bf, #13627d);
+      border-color: #4dd2e8;
+      color: #f4feff;
+      box-shadow: 0 5px 16px #1eb6d32e;
+    }
+    .danger-btn { border-color: #8d493f; color: #ffc1ad; background: linear-gradient(145deg, #3b1e1e, #201317); }
+
+    .hint-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 10.5px; padding: 0 3px; }
+    .hint-row b { color: #e7c18d; font-weight: 650; }
+    .message { min-height: 17px; text-align: center; color: var(--muted); font-size: 11.5px; font-weight: 500; transition: color .2s; }
+    .message.good { color: var(--green); }
+    .message.warn { color: #ff9c7a; }
+
+    /* Modals & Overlays */
+    .overlay {
+      position: fixed; inset: 0;
+      background: #020912db;
+      display: none; place-items: center;
+      padding: 18px; z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .overlay.show { display: grid; animation: fade-in .18s ease-out; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      width: min(100%, 400px);
+      background: linear-gradient(145deg, #163147, #0a1825);
+      border: 1px solid #3a6378;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 25px 90px #000c;
+    }
+    .modal .big-stars { font-size: 34px; letter-spacing: 6px; color: #ffd269; text-shadow: 0 0 18px #f5b94266; margin-bottom: 4px; }
+    .modal h3 { margin: 2px 0 8px; font-size: 21px; }
+    .modal p { color: #a8c0ce; font-size: 12.5px; line-height: 1.5; margin: 6px 0 12px; }
+    .modal .btn { width: 100%; margin-top: 8px; }
+    .result-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 12px 0; background: #091622; padding: 10px; border-radius: 12px; border: 1px solid var(--line);
+    }
+    .result-grid div span { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .result-grid div b { display: block; font-size: 16px; margin-top: 2px; color: var(--cyan2); }
+
+    /* Hub Modal */
+    .map-modal { max-height: 88dvh; overflow-y: auto; }
+    .hub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+    .hub-tabs .btn { margin: 0; padding: 8px 4px; font-size: 10.5px; min-height: 36px; }
+    .hub-card { border: 1px solid var(--line); background: #0c1e2e; border-radius: 13px; padding: 13px; margin: 9px 0; text-align: left; }
+    .hub-card h4 { margin: 0 0 6px; font-size: 14px; }
+    .hub-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .hub-stat { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #1e3749; font-size: 12px; }
+    .hub-stat:last-of-type { border-bottom: 0; }
+    .hub-stat span { color: var(--muted); }
+
+    .map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .map-node {
+      min-height: 56px; border: 1px solid #2a4b60; border-radius: 11px;
+      background: linear-gradient(145deg, #132b40, #0c1c2b); color: #e8f7ff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; font: inherit; transition: border-color .15s, transform .1s;
+    }
+    .map-node:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
+    .map-node b { font-size: 14px; }
+    .map-node small { font-size: 9.5px; color: #f2c979; letter-spacing: 1px; }
+    .map-node .hex-badge { font-size: 8px; color: var(--cyan); letter-spacing: .06em; }
+    .map-node.current { border-color: #45e6f7; box-shadow: 0 0 14px #39d9f244; }
+    .map-node.locked { opacity: .34; cursor: default; }
+
+    .test-mode-btn { font-size: 11.5px; padding: 8px; margin: 10px 0 2px; border-color: #b98a45; color: #f1ca82; }
+    .test-mode-btn.active { background: #5e4219; color: #fff0c8; border-color: #f1ca82; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border-bottom: 1px solid #1e3749; font-size: 12px; cursor: pointer; }
+    .setting-row input { accent-color: var(--cyan); width: 18px; height: 18px; cursor: pointer; }
+    .recovery-choice { width: 100%; margin: 5px 0; }
+    .achievement { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); background: #0c1d2c; border-radius: 11px; margin: 7px 0; text-align: left; }
+    .achievement .medal { font-size: 22px; }
+    .achievement small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+    .achievement.locked { opacity: .45; }
+
+    /* Responsive adjustments */
+    @media (max-height: 750px) and (orientation: portrait) {
+      .app { gap: 7px; }
+      .board-shell { padding: 8px; }
+      .board { max-width: min(100%, calc(100dvh - 275px)); }
+    }
+    @media (min-width: 520px) {
+      .app { padding-left: 20px; padding-right: 20px; }
+      .board { gap: 7px; }
+      .cell { border-radius: 12px; }
+      .board-shell { padding: 14px; }
+      .intro h2 { font-size: 21px; }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      .app {
+        width: min(100%, 920px);
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.15fr);
+        grid-template-rows: auto auto auto 1fr auto;
+        gap: 8px 16px;
+        align-items: start;
+      }
+      .app header { grid-column: 1 / -1; }
+      .intro, .stats-row, .progress, .actions, .hint-row, .message { grid-column: 1; }
+      .board-shell { grid-column: 2; grid-row: 2 / 8; align-self: center; }
+      .board { max-height: calc(100dvh - 105px); max-width: calc(100dvh - 105px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 16h8m6 0h8M16 5v8m0 6v8" stroke="#45def5" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="4" fill="#d89a55" stroke="#ffe0a8" stroke-width="1.5"/>
+          <circle cx="5" cy="16" r="2" fill="#45def5"/>
+          <circle cx="27" cy="16" r="2" fill="#45def5"/>
+          <circle cx="16" cy="5" r="2" fill="#45def5"/>
+          <circle cx="16" cy="27" r="2" fill="#45def5"/>
+        </svg>
+      </div>
+      <h1>CIRCUIT MASTER</h1>
+    </div>
+    <div class="header-controls">
+      <div class="pill coin-pill" id="coinPill" aria-label="Coins">◈ 0</div>
+      <button class="pill sound-btn" id="soundBtn" type="button" aria-label="Toggle sound effects">♫</button>
+      <button class="pill" id="levelPill" type="button">CAMPAIGN · 01 / 20</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <div class="eyebrow" id="levelLabel">LEVEL 01</div>
+      <h2 id="levelSubtitle">Restore the circuit</h2>
+    </div>
+  </section>
+
+  <section class="stats-row" aria-label="Puzzle statistics">
+    <div class="stats">
+      <div class="stat"><span>Moves</span><strong id="moves">0</strong></div>
+      <div class="stat"><span>Optimal</span><strong id="optimal">8</strong></div>
+      <div class="stat"><span>Best</span><strong id="best">—</strong></div>
+    </div>
+    <div class="star-preview" id="starPreview" title="Projected star rating">★★★</div>
+  </section>
+
+  <section class="board-shell" id="boardShell">
+    <div class="board-top">
+      <b id="boardTitle">POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05</b>
+      <span id="boardState">AWAITING CONNECTION</span>
+    </div>
+    <div class="board" id="board" role="grid" aria-label="Circuit puzzle board"></div>
+  </section>
+
+  <section class="progress">
+    <div class="progress-head"><span>Destinations</span><strong id="bulbCount">0 / 1</strong></div>
+    <div class="bar"><i id="bulbBar"></i></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="undoBtn" type="button" disabled>↶ Undo</button>
+    <button class="btn" id="restartBtn" type="button">↺ Restart</button>
+    <button class="btn primary" id="hintBtn" type="button">✦ Assist · 50 ◈</button>
+  </div>
+
+  <div class="hint-row" id="hintRow">
+    <span id="controlHint">Tap a tile to rotate · Arrow keys + Space supported</span>
+    <b id="hintCount">Hints: 0</b>
+  </div>
+  <div class="message" id="message" aria-live="polite">Connect the battery to every bulb.</div>
+</div>
+
+<!-- Victory Modal -->
+<div class="overlay" id="completeOverlay" role="dialog" aria-modal="true" aria-labelledby="completeHeading">
+  <div class="modal">
+    <div class="big-stars" id="modalStars">★★★</div>
+    <div class="eyebrow">CIRCUIT RESTORED</div>
+    <h3 id="completeHeading">Power Restored!</h3>
+    <div class="result-grid">
+      <div><span>Moves</span><b id="resMoves">0</b></div>
+      <div><span>Optimal</span><b id="resOptimal">0</b></div>
+      <div><span>Reward</span><b id="resReward">+0 ◈</b></div>
+    </div>
+    <p id="resultText">You connected the circuit.</p>
+    <button class="btn primary" id="continueBtn" type="button">Continue</button>
+    <button class="btn" id="closeResultBtn" type="button">Inspect Board</button>
+  </div>
+</div>
+
+<!-- Game Hub Modal -->
+<div class="overlay" id="hubOverlay" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
+  <div class="modal map-modal">
+    <div class="eyebrow">CIRCUIT MASTER</div>
+    <h3 id="hubTitle">Game Centre</h3>
+    <p id="hubSubtitle">Choose how you want to play.</p>
+    <div class="hub-tabs">
+      <button class="btn" type="button" data-hub="campaign">Campaign</button>
+      <button class="btn" type="button" data-hub="endless">Endless</button>
+      <button class="btn" type="button" data-hub="achievements">Medals</button>
+      <button class="btn" type="button" data-hub="settings">Settings</button>
+    </div>
+    <div id="hubContent"></div>
+    <button class="btn" id="hubClose" type="button">Back to Game</button>
+  </div>
+</div>
+
+<!-- Assist / Hint Modal -->
+<div class="overlay" id="hintOverlay" role="dialog" aria-modal="true" aria-labelledby="assistHeading">
+  <div class="modal">
+    <div class="eyebrow">CIRCUIT ASSIST</div>
+    <h3 id="assistHeading">Need a hand?</h3>
+    <p>Progressive hints highlight or align key components. A full reveal solves the board without awarding stars or coins.</p>
+    <button class="btn primary" id="hintStepBtn" type="button">Progressive Hint · 50 ◈</button>
+    <button class="btn" id="revealBtn" type="button">Reveal Complete Solution · 150 ◈</button>
+    <button class="btn" id="recoveryBtn" type="button">Emergency Recovery Quiz · Earn ◈</button>
+    <button class="btn" id="hintClose" type="button">Cancel</button>
+  </div>
+</div>
+
+<!-- Emergency Coin Recovery Modal -->
+<div class="overlay" id="recoveryOverlay" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+  <div class="modal">
+    <div class="eyebrow">EMERGENCY POWER</div>
+    <h3 id="recoveryTitle">Circuit Recovery</h3>
+    <p id="recoveryQuestion">Choose the component that connects the required terminals.</p>
+    <div id="recoveryChoices"></div>
+    <p id="recoveryFeedback"></p>
+    <button class="btn primary" id="recoveryNext" type="button" disabled>Next</button>
+    <button class="btn" id="recoveryExit" type="button">Return to Game</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* --- Grid & Hex Coordinate Constants --- */
+  const DIRS = ['N', 'E', 'S', 'W'];
+  const VECTORS = { N: [-1, 0], E: [0, 1], S: [1, 0], W: [0, -1] };
+  const OPP = { N: 'S', E: 'W', S: 'N', W: 'E' };
+  const BASE = {
+    straight: ['E', 'W'],
+    corner: ['N', 'E'],
+    tee: ['N', 'E', 'W'],
+    cross: ['N', 'E', 'S', 'W']
+  };
+
+  // Pointy-top hex directions mapped to 5x5 axial storage
+  const HEX_DIRS = ['E', 'SE', 'SW', 'W', 'NW', 'NE'];
+  const HEX_VECTORS = { E: [0, 1], SE: [1, 1], SW: [1, 0], W: [0, -1], NW: [-1, -1], NE: [-1, 0] };
+  const HEX_OPP = { E: 'W', SE: 'NW', SW: 'NE', W: 'E', NW: 'SE', NE: 'SW' };
+  const HEX_BASE = {
+    straight: ['E', 'W'],
+    corner: ['E', 'SE'],
+    cornerAlt: ['E', 'SW'],
+    tee: ['W', 'NW', 'SE'],
+    teeAlt: ['E', 'SW', 'NW'],
+    cross: ['E', 'SE', 'SW', 'W', 'NW', 'NE']
+  };
+
+  const SQUARE_COORDS = { N: [50, 10], E: [90, 50], S: [50, 90], W: [10, 50] };
+  const HEX_COORDS = { E: [89, 50], SE: [70, 84], SW: [30, 84], W: [11, 50], NW: [30, 16], NE: [70, 16] };
+
+  /* --- Campaign Level Builders --- */
+  const LEVEL_PATHS = [
+    null,
+    [[2,0],[2,1],[2,2],[2,3],[2,4]],
+    [[2,0],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4]],
+    [[4,0],[4,1],[3,1],[3,2],[2,2],[2,3],[1,3],[1,4],[2,4]],
+    [[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[2,4]],
+    [[2,0],[2,1],[1,1],[1,2],[1,3],[2,3],[3,3],[3,4],[2,4]]
+  ];
+  const SCRAMBLES = [
+    null, null,
+    [1,3,1,3,1],
+    [1,3,1,3,1,3,1],
+    [3,1,3,1,3],
+    [1,3,1,3,1,3,1]
+  ];
+
+  function direction(a, b) {
+    if (b[0] < a[0]) return 'N';
+    if (b[0] > a[0]) return 'S';
+    if (b[1] > a[1]) return 'E';
+    return 'W';
+  }
+
+  function makePathPuzzle(level) {
+    const path = LEVEL_PATHS[level], first = path[0], last = path[path.length - 1];
+    const sourcePort = direction(first, path[1]), bulbPort = direction(last, path[path.length - 2]);
+    const tiles = [];
+    let optimal = 0;
+    for (let i = 1; i < path.length - 1; i++) {
+      const prev = path[i - 1], cur = path[i], next = path[i + 1];
+      const a = direction(cur, prev), b = direction(cur, next);
+      const type = ((['N','S'].includes(a) && ['N','S'].includes(b)) || (['E','W'].includes(a) && ['E','W'].includes(b))) ? 'straight' : 'corner';
+      const wanted = [a, b].sort().join('');
+      let target = 0;
+      for (let rot = 0; rot < 4; rot++) {
+        if (BASE[type].map(d => DIRS[(DIRS.indexOf(d) + rot) % 4]).sort().join('') === wanted) { target = rot; break; }
+      }
+      const offset = SCRAMBLES[level][i - 1], rot = (target + offset) % 4;
+      optimal += type === 'straight' ? ((4 - offset) % 2) : ((4 - offset) % 4);
+      tiles.push({ r: cur[0], c: cur[1], type, rot, solutionRot: target });
+    }
+    return { rows: 5, cols: 5, optimal, source: { r: first[0], c: first[1], port: sourcePort }, bulbs: [{ r: last[0], c: last[1], port: bulbPort }], tiles };
+  }
+
+  function makeGraphPuzzle(def) {
+    const nodes = {};
+    for (const [id, r, c, kind] of def.nodes) nodes[id] = { id, r, c, kind };
+    const links = {};
+    Object.keys(nodes).forEach(id => links[id] = []);
+    for (const [a, b] of def.edges) { links[a].push(b); links[b].push(a); }
+    const dir = (a, b) => {
+      const A = nodes[a], B = nodes[b];
+      if (B.r < A.r) return 'N';
+      if (B.r > A.r) return 'S';
+      if (B.c > A.c) return 'E';
+      return 'W';
+    };
+    const tiles = [];
+    let optimal = 0;
+    for (const id of Object.keys(nodes)) {
+      const n = nodes[id];
+      if (n.kind !== 'wire') continue;
+      const ds = links[id].map(other => dir(id, other));
+      const type = ds.length === 3 ? 'tee' : ds.length === 4 ? 'cross' :
+        (ds[0] && ds[1] && ((['N','S'].includes(ds[0]) && ['N','S'].includes(ds[1])) || (['E','W'].includes(ds[0]) && ['E','W'].includes(ds[1]))) ? 'straight' : 'corner');
+      const wanted = ds.slice().sort().join('');
+      let target = 0;
+      for (let rot = 0; rot < 4; rot++) {
+        if (BASE[type].map(d => DIRS[(DIRS.indexOf(d) + rot) % 4]).sort().join('') === wanted) { target = rot; break; }
+      }
+      const fixed = (def.fixed || []).includes(id);
+      const offset = fixed ? 0 : (def.scramble[id] || 0) % 4;
+      const rot = (target + offset) % 4;
+      const steps = fixed ? 0 : type === 'cross' ? 0 : type === 'straight' ? ((target - rot + 4) % 2) : ((target - rot + 4) % 4);
+      optimal += steps;
+      tiles.push({ r: n.r, c: n.c, type, rot, solutionRot: target, fixed });
+    }
+    const src = nodes[def.source];
+    const sourcePort = dir(def.source, links[def.source][0]);
+    const bulbs = def.bulbs.map(id => ({ r: nodes[id].r, c: nodes[id].c, port: dir(id, links[id][0]) }));
+    return { rows: 5, cols: 5, optimal, source: { r: src.r, c: src.c, port: sourcePort }, bulbs, tiles };
+  }
+
+  function validHexCellsList() {
+    const out = [];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const q = c - r, rr = r - 2;
+        if (Math.abs(q) <= 2 && Math.abs(rr) <= 2 && Math.abs(q + rr) <= 2) out.push(`${r},${c}`);
+      }
+    }
+    return out;
+  }
+
+  function classifyHexWire(ds) {
+    if (ds.length >= 4) return 'cross';
+    if (ds.length === 3) {
+      const wanted = ds.slice().sort().join('');
+      for (let rot = 0; rot < 6; rot++) {
+        if (HEX_BASE.tee.map(d => HEX_DIRS[(HEX_DIRS.indexOf(d) + rot) % 6]).sort().join('') === wanted) return 'tee';
+      }
+      return 'teeAlt';
+    }
+    const delta = (HEX_DIRS.indexOf(ds[0]) - HEX_DIRS.indexOf(ds[1]) + 6) % 6;
+    return delta === 3 ? 'straight' : (delta === 1 || delta === 5 ? 'corner' : 'cornerAlt');
+  }
+
+  function makeHexGraphPuzzle(def) {
+    const nodes = {};
+    for (const [id, q, r, kind] of def.nodes) nodes[id] = { id, q, r, kind };
+    const links = {};
+    Object.keys(nodes).forEach(id => links[id] = []);
+    for (const [a, b] of def.edges) { links[a].push(b); links[b].push(a); }
+    const dir = (a, b) => {
+      const dr = nodes[b].r - nodes[a].r, dc = (nodes[b].q + nodes[b].r) - (nodes[a].q + nodes[a].r);
+      return HEX_DIRS.find(d => HEX_VECTORS[d][0] === dr && HEX_VECTORS[d][1] === dc) || null;
+    };
+    const pos = n => ({ r: n.r + 2, c: n.q + n.r + 2 });
+    const tiles = [];
+    let optimal = 0;
+    for (const id of Object.keys(nodes)) {
+      const n = nodes[id];
+      if (n.kind !== 'wire') continue;
+      const ds = links[id].map(other => dir(id, other));
+      const type = classifyHexWire(ds);
+      const wanted = ds.slice().sort().join('');
+      let target = 0;
+      for (let rot = 0; rot < 6; rot++) {
+        if (HEX_BASE[type].map(d => HEX_DIRS[(HEX_DIRS.indexOf(d) + rot) % 6]).sort().join('') === wanted) { target = rot; break; }
+      }
+      const offset = (def.scramble[id] || 0) % 6, rot = (target + offset) % 6;
+      const period = type === 'cross' ? 1 : type === 'teeAlt' ? 2 : type === 'straight' ? 3 : 6;
+      optimal += period === 1 ? 0 : (period - (offset % period)) % period;
+      tiles.push({ ...pos(n), type, rot, solutionRot: target });
+    }
+    const source = pos(nodes[def.source]);
+    const bulbs = def.bulbs.map(id => ({ ...pos(nodes[id]), port: dir(id, links[id][0]) }));
+    return {
+      rows: 5, cols: 5, hex: true, validCells: validHexCellsList(),
+      source: { ...source, port: dir(def.source, links[def.source][0]) },
+      bulbs, tiles, optimal
+    };
+  }
+
+  const LEVELS = {
+    1: {
+      rows: 5, cols: 5, optimal: 8,
+      source: { r: 2, c: 0, port: 'E' },
+      bulbs: [{ r: 2, c: 4, port: 'W' }],
+      tiles: [
+        { r: 2, c: 1, type: 'corner', rot: 0, solutionRot: 2 },
+        { r: 1, c: 1, type: 'straight', rot: 1 },
+        { r: 1, c: 2, type: 'corner', rot: 2 },
+        { r: 2, c: 2, type: 'straight', rot: 0 },
+        { r: 3, c: 1, type: 'corner', rot: 2, solutionRot: 0 },
+        { r: 3, c: 2, type: 'straight', rot: 1, solutionRot: 0 },
+        { r: 3, c: 3, type: 'corner', rot: 1, solutionRot: 3 },
+        { r: 2, c: 3, type: 'corner', rot: 0, solutionRot: 1 }
+      ]
+    },
+    2: makePathPuzzle(2), 3: makePathPuzzle(3), 4: makePathPuzzle(4), 5: makePathPuzzle(5),
+    6: makeGraphPuzzle({ source:'S', bulbs:['B1','B2'], nodes:[['S',2,0,'source'],['A',2,1,'wire'],['T',2,2,'wire'],['U',1,2,'wire'],['B1',0,2,'bulb'],['D',3,2,'wire'],['B2',4,2,'bulb']], edges:[['S','A'],['A','T'],['T','U'],['U','B1'],['T','D'],['D','B2']], scramble:{A:1,T:1,U:1,D:1} }),
+    7: makeGraphPuzzle({ source:'S', bulbs:['B1','B2'], nodes:[['S',0,2,'source'],['A',1,2,'wire'],['T',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['R',2,3,'wire'],['B2',2,4,'bulb']], edges:[['S','A'],['A','T'],['T','L'],['L','B1'],['T','R'],['R','B2']], scramble:{A:3,T:2,L:1,R:3} }),
+    8: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',2,0,'source'],['T1',2,1,'wire'],['A',2,2,'wire'],['T2',2,3,'wire'],['B3',2,4,'bulb'],['U1',1,1,'wire'],['B1',0,1,'bulb'],['D1',3,3,'wire'],['B2',4,3,'bulb']], edges:[['S','T1'],['T1','A'],['T1','U1'],['U1','B1'],['A','T2'],['T2','B3'],['T2','D1'],['D1','B2']], scramble:{T1:1,A:3,T2:2,U1:1,D1:3} }),
+    9: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']], edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']], scramble:{A:3,T1:1,L:2,U:1,T2:3,R:1} }),
+    10: makeHexGraphPuzzle({ source:'S', bulbs:['B1','B2'], nodes:[['S',-2,0,'source'],['A',-1,0,'wire'],['T',0,0,'wire'],['U',0,-1,'wire'],['B1',0,-2,'bulb'],['D',0,1,'wire'],['B2',0,2,'bulb']], edges:[['S','A'],['A','T'],['T','U'],['U','B1'],['T','D'],['D','B2']], scramble:{A:2,T:1,U:4,D:3} }),
+    11: makeGraphPuzzle({ source:'S', bulbs:['B1','B2'], nodes:[['S',4,0,'source'],['A',3,0,'wire'],['T',2,0,'wire'],['L',2,1,'wire'],['B1',2,2,'bulb'],['U',1,0,'wire'],['B2',0,0,'bulb']], edges:[['S','A'],['A','T'],['T','L'],['L','B1'],['T','U'],['U','B2']], scramble:{A:1,T:2,L:3,U:1} }),
+    12: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']], edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']], scramble:{A:3,T1:1,L:2,U:3,T2:1,R:2} }),
+    13: makeGraphPuzzle({ source:'S', bulbs:['B1','B2'], nodes:[['S',4,4,'source'],['A',3,4,'wire'],['T',2,4,'wire'],['U',1,4,'wire'],['B1',0,4,'bulb'],['L',2,3,'wire'],['M',2,2,'wire'],['N',1,2,'wire'],['B2',0,2,'bulb']], edges:[['S','A'],['A','T'],['T','U'],['U','B1'],['T','L'],['L','M'],['M','N'],['N','B2']], scramble:{A:1,T:2,U:3,L:1,M:3,N:2} }),
+    14: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['B2',0,1,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']], edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','B2'],['T2','R'],['R','B3']], scramble:{A:2,T1:3,L:1,U:2,T2:1,R:3} }),
+    15: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',4,2,'source'],['A',3,2,'wire'],['T1',2,2,'wire'],['L',2,1,'wire'],['B1',2,0,'bulb'],['U',1,2,'wire'],['T2',0,2,'wire'],['L2',0,1,'wire'],['B2',0,0,'bulb'],['R',0,3,'wire'],['B3',0,4,'bulb']], edges:[['S','A'],['A','T1'],['T1','L'],['L','B1'],['T1','U'],['U','T2'],['T2','L2'],['L2','B2'],['T2','R'],['R','B3']], scramble:{A:2,T1:1,L:3,U:2,T2:3,L2:1,R:2} }),
+    16: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3'], nodes:[['S',0,1,'source'],['A',1,1,'wire'],['B',2,1,'wire'],['X',3,1,'wire'],['B1',3,0,'bulb'],['R1',3,2,'wire'],['R2',3,3,'wire'],['B2',3,4,'bulb'],['B3',4,1,'bulb']], edges:[['S','A'],['A','B'],['B','X'],['X','B1'],['X','R1'],['R1','R2'],['R2','B2'],['X','B3']], fixed:['A'], scramble:{A:2,B:1,X:3,R1:2,R2:1} }),
+    17: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3','B4'], nodes:[['S',0,1,'source'],['A',1,1,'wire'],['B',2,1,'wire'],['X',3,1,'wire'],['B1',3,0,'bulb'],['B2',4,1,'bulb'],['R',3,2,'wire'],['T',3,3,'wire'],['B3',2,3,'bulb'],['B4',4,3,'bulb']], edges:[['S','A'],['A','B'],['B','X'],['X','B1'],['X','B2'],['X','R'],['R','T'],['T','B3'],['T','B4']], scramble:{A:3,B:1,X:2,R:3,T:1} }),
+    18: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3','B4','B5'], nodes:[['S',4,1,'source'],['A',3,1,'wire'],['X1',2,1,'wire'],['B1',2,0,'bulb'],['U1',1,1,'wire'],['B2',0,1,'bulb'],['M',2,2,'wire'],['X2',2,3,'wire'],['U2',1,3,'wire'],['B3',0,3,'bulb'],['B4',2,4,'bulb'],['D2',3,3,'wire'],['B5',4,3,'bulb']], edges:[['S','A'],['A','X1'],['X1','B1'],['X1','U1'],['U1','B2'],['X1','M'],['M','X2'],['X2','U2'],['U2','B3'],['X2','B4'],['X2','D2'],['D2','B5']], fixed:['M'], scramble:{A:2,X1:1,U1:3,M:2,X2:3,U2:1,D2:2} }),
+    19: makeGraphPuzzle({ source:'S', bulbs:['B1','B2','B3','B4','B5'], nodes:[['S',4,0,'source'],['A',4,1,'wire'],['B',3,1,'wire'],['X1',2,1,'wire'],['B1',2,0,'bulb'],['U1',1,1,'wire'],['B2',0,1,'bulb'],['M',2,2,'wire'],['X2',2,3,'wire'],['U2',1,3,'wire'],['B3',0,3,'bulb'],['B4',2,4,'bulb'],['D2',3,3,'wire'],['B5',4,3,'bulb']], edges:[['S','A'],['A','B'],['B','X1'],['X1','B1'],['X1','U1'],['U1','B2'],['X1','M'],['M','X2'],['X2','U2'],['U2','B3'],['X2','B4'],['X2','D2'],['D2','B5']], fixed:['A','D2'], scramble:{A:1,B:3,X1:2,U1:1,M:3,X2:1,U2:2,D2:3} }),
+    20: makeHexGraphPuzzle({ source:'S', bulbs:['B1','B2','B3','B4'], nodes:[['S',1,-2,'source'],['A',0,-1,'wire'],['T1',0,0,'wire'],['T2',1,0,'wire'],['B1',2,-1,'bulb'],['B2',1,1,'bulb'],['L',-1,1,'wire'],['B3',-2,1,'bulb'],['B4',-1,2,'bulb']], edges:[['S','A'],['A','T1'],['T1','T2'],['T2','B1'],['T2','B2'],['T1','L'],['L','B3'],['L','B4']], scramble:{A:2,T1:1,T2:3,L:2} })
+  };
+  LEVELS[17].blocked = [[0,0]];
+  LEVELS[18].blocked = [[0,0],[4,0]];
+  LEVELS[19].blocked = [[0,4],[4,2]];
+
+  /* --- Procedural Endless Generators (Square & Hexagonal) --- */
+  function makeProceduralHexPuzzle(level) {
+    const validSet = new Set(validHexCellsList());
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const cells = [[2, 2]], es = [];
+      const targetCount = Math.min(14, 8 + Math.floor(level / 8));
+      while (cells.length < targetCount) {
+        const candidates = [];
+        for (const key of validSet) {
+          const [r, c] = key.split(',').map(Number);
+          if (cells.some(x => x[0] === r && x[1] === c)) continue;
+          const near = cells.filter(([cr, cc]) =>
+            HEX_DIRS.some(d => cr + HEX_VECTORS[d][0] === r && cc + HEX_VECTORS[d][1] === c)
+          );
+          if (near.length === 1) candidates.push({ r, c, parent: near[0] });
+        }
+        if (!candidates.length) break;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        cells.push([pick.r, pick.c]);
+        es.push([pick.parent, [pick.r, pick.c]]);
+      }
+      const deg = cells.map(([r, c]) => es.filter(e => e.some(x => x[0] === r && x[1] === c)).length);
+      const leaves = cells.filter((_, i) => deg[i] === 1);
+      const maxDeg = Math.max(...deg);
+      if (cells.length >= 8 && leaves.length >= 3 && leaves.length <= 5 && maxDeg <= 3) {
+        const srcIdx = Math.floor(Math.random() * leaves.length);
+        const source = leaves[srcIdx];
+        const bulbs = leaves.filter((_, i) => i !== srcIdx);
+        const adj = new Map(cells.map(x => [x.join(','), []]));
+        es.forEach(([a, b]) => { adj.get(a.join(',')).push(b); adj.get(b.join(',')).push(a); });
+        const hexDir = (a, b) => HEX_DIRS.find(d => a[0] + HEX_VECTORS[d][0] === b[0] && a[1] + HEX_VECTORS[d][1] === b[1]);
+        const tiles = [];
+        let optimal = 0;
+        for (const [r, c] of cells) {
+          const ns = adj.get(`${r},${c}`);
+          if (ns.length === 1) continue;
+          const ds = ns.map(n => hexDir([r, c], n));
+          const type = classifyHexWire(ds);
+          const wanted = ds.slice().sort().join('');
+          let target = 0;
+          for (let rot = 0; rot < 6; rot++) {
+            if (HEX_BASE[type].map(d => HEX_DIRS[(HEX_DIRS.indexOf(d) + rot) % 6]).sort().join('') === wanted) { target = rot; break; }
+          }
+          const period = type === 'cross' ? 1 : type === 'teeAlt' ? 2 : type === 'straight' ? 3 : 6;
+          const offset = period === 1 ? 0 : 1 + Math.floor(Math.random() * (period - 1));
+          const rot = (target + offset) % 6;
+          optimal += period === 1 ? 0 : (period - offset) % period;
+          tiles.push({ r, c, type, rot, solutionRot: target });
+        }
+        return {
+          rows: 5, cols: 5, hex: true, endless: true, validCells: Array.from(validSet), optimal,
+          source: { r: source[0], c: source[1], port: hexDir(source, adj.get(source.join(','))[0]) },
+          bulbs: bulbs.map(b => ({ r: b[0], c: b[1], port: hexDir(b, adj.get(b.join(','))[0]) })),
+          tiles
+        };
+      }
+    }
+    return { ...LEVELS[20], tiles: LEVELS[20].tiles.map(t => ({ ...t })), endless: true };
+  }
+
+  function makeEndlessPuzzle(level) {
+    if (level % 10 === 0) return makeProceduralHexPuzzle(level);
+    let nodes, edges, leaves;
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const cells = [[2, 2]], es = [];
+      const count = Math.min(17, 8 + Math.floor(level / 3) + Math.floor(Math.random() * 4));
+      while (cells.length < count) {
+        const candidates = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (cells.some(x => x[0] === r && x[1] === c)) continue;
+            const near = cells.filter(x => Math.abs(x[0] - r) + Math.abs(x[1] - c) === 1);
+            if (near.length === 1) candidates.push({ r, c, parent: near[0] });
+          }
+        }
+        if (!candidates.length) break;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        cells.push([pick.r, pick.c]);
+        es.push([[pick.parent[0], pick.parent[1]], [pick.r, pick.c]]);
+      }
+      const deg = cells.map(([r, c]) => es.filter(e => e.some(x => x[0] === r && x[1] === c)).length);
+      leaves = cells.filter((_, i) => deg[i] === 1);
+      if (cells.length >= 8 && leaves.length >= 3 && leaves.length <= 5) { nodes = cells; edges = es; break; }
+    }
+    if (!nodes) return makeEndlessFallback();
+
+    const sourceIndex = Math.floor(Math.random() * leaves.length);
+    const source = leaves[sourceIndex];
+    const bulbs = leaves.filter((_, i) => i !== sourceIndex);
+    const dir = (a, b) => b[0] < a[0] ? 'N' : b[0] > a[0] ? 'S' : b[1] > a[1] ? 'E' : 'W';
+    const adj = new Map(nodes.map(x => [x.join(','), []]));
+    edges.forEach(([a, b]) => { adj.get(a.join(',')).push(b); adj.get(b.join(',')).push(a); });
+
+    const tiles = [];
+    let optimal = 0;
+    nodes.forEach(([r, c]) => {
+      const ns = adj.get(`${r},${c}`);
+      if (ns.length === 1) return;
+      const ds = ns.map(n => dir([r, c], n));
+      const type = ds.length === 4 ? 'cross' : ds.length === 3 ? 'tee' :
+        ((['N','S'].includes(ds[0]) && ['N','S'].includes(ds[1])) || (['E','W'].includes(ds[0]) && ['E','W'].includes(ds[1]))) ? 'straight' : 'corner';
+      const wanted = ds.slice().sort().join('');
+      let target = 0;
+      for (let rot = 0; rot < 4; rot++) {
+        if (BASE[type].map(d => DIRS[(DIRS.indexOf(d) + rot) % 4]).sort().join('') === wanted) { target = rot; break; }
+      }
+      const offset = type === 'cross' ? 0 : type === 'straight' ? (Math.random() < .5 ? 1 : 3) : 1 + Math.floor(Math.random() * 3);
+      const rot = (target + offset) % 4;
+      const steps = type === 'cross' ? 0 : type === 'straight' ? (offset % 2) : (4 - offset) % 4;
+      optimal += steps;
+      tiles.push({ r, c, type, rot, solutionRot: target });
+    });
+
+    // Special Endless Components
+    if (level >= 4) {
+      const parent = new Map(), queue = [source.join(',')];
+      parent.set(source.join(','), null);
+      while (queue.length) {
+        const k = queue.shift();
+        for (const n of adj.get(k) || []) {
+          const nk = n.join(',');
+          if (!parent.has(nk)) { parent.set(nk, k); queue.push(nk); }
+        }
+      }
+      const candidates = tiles.filter(t => t.type === 'straight' && parent.has(`${t.r},${t.c}`));
+      if (candidates.length) {
+        const d = candidates[Math.floor(Math.random() * candidates.length)];
+        const key = `${d.r},${d.c}`, pk = parent.get(key), ns = adj.get(key);
+        const child = ns.find(n => n.join(',') !== pk);
+        if (child) {
+          const outDir = dir([d.r, d.c], child), inDir = dir([d.r, d.c], pk.split(',').map(Number));
+          let target = d.solutionRot;
+          for (let rot = 0; rot < 4; rot++) {
+            const pp = BASE.straight.map(x => DIRS[(DIRS.indexOf(x) + rot) % 4]);
+            if (pp[0] === outDir && pp[1] === inDir) { target = rot; break; }
+          }
+          // Diodes have 4 distinct orientations (360° period), not 2!
+          const oldSteps = (d.solutionRot - d.rot + 4) % 2;
+          const offset = 1 + Math.floor(Math.random() * 3);
+          const newSteps = (4 - offset) % 4;
+          d.diode = true;
+          d.solutionRot = target;
+          d.rot = (target + offset) % 4;
+          optimal += newSteps - oldSteps;
+        }
+      }
+    }
+    if (level >= 7) {
+      const candidates = tiles.filter(t => t.type === 'straight' && !t.diode);
+      if (candidates.length) {
+        const s = candidates[Math.floor(Math.random() * candidates.length)];
+        s.switch = true;
+        s.closed = true; // Starts open-circuited ('OFF')
+        // Also ensure switch wire is already aligned or add its rotation + 1 toggle
+        optimal += 1;
+      }
+    }
+    if (level >= 10) {
+      const candidates = tiles.filter(t => t.type === 'straight' && !t.diode && !t.switch);
+      if (candidates.length) candidates[0].capacitor = true;
+    }
+    if (level >= 13) {
+      const candidates = tiles.filter(t => t.type === 'tee');
+      if (candidates.length) candidates[0].splitter = true;
+    }
+    return {
+      rows: 5, cols: 5, optimal, endless: true,
+      source: { r: source[0], c: source[1], port: dir(source, adj.get(source.join(','))[0]) },
+      bulbs: bulbs.map(b => ({ r: b[0], c: b[1], port: dir(b, adj.get(b.join(','))[0]) })),
+      tiles
+    };
+  }
+
+  function makeEndlessFallback() {
+    return makeGraphPuzzle({
+      source: 'S', bulbs: ['B1', 'B2'],
+      nodes: [['S',2,0,'source'],['A',2,1,'wire'],['T',2,2,'wire'],['B',1,2,'wire'],['B1',0,2,'bulb'],['C',3,2,'wire'],['B2',4,2,'bulb']],
+      edges: [['S','A'],['A','T'],['T','B'],['B','B1'],['T','C'],['C','B2']],
+      scramble: { A: 1, T: 2, B: 3, C: 1 }
+    });
+  }
+
+  /* --- Game State & Persistence --- */
+  let currentLevel = 1;
+  let puzzle = LEVELS[currentLevel];
+  let gameMode = 'campaign';
+  let endlessPuzzleNumber = 1;
+  let savedSession = null;
+  let undoStack = [];
+  let boardBuiltFor = '';
+
+  const saveKey = 'circuit-master-save-v2';
+  let testMode = localStorage.getItem('cm-test-mode') === 'on';
+
+  const state = {
+    tiles: [], moves: 0, hints: 0, coins: 0, complete: false,
+    powered: new Set(), mismatches: new Set(), faultTiles: new Set(),
+    bulbsPowered: 0, selected: null, unlocked: 1,
+    stars: {}, best: {},
+    endlessLevel: 1, endlessBest: 0, endlessSolved: 0, endlessMoves: 0, endlessStars: 0, endlessBestStars: 0,
+    achievements: {}, noHintClears: 0, noHintLevels: {}, ledger: [],
+    fullReveal: false, campaignFinished: false
+  };
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(saveKey) || localStorage.getItem('circuit-master-save-v1') || '{}');
+      state.coins = Number.isFinite(d.coins) ? d.coins : 0;
+      state.unlocked = Math.max(1, Math.min(20, Number(d.unlocked) || 1));
+      state.stars = d.stars && typeof d.stars === 'object' ? d.stars : {};
+      state.best = d.best && typeof d.best === 'object' ? d.best : {};
+      state.endlessLevel = Math.max(1, Number(d.endlessLevel) || 1);
+      state.endlessBest = Number(d.endlessBest) || 0;
+      state.endlessSolved = Number(d.endlessSolved) || 0;
+      state.endlessMoves = Number(d.endlessMoves) || 0;
+      state.endlessStars = Number(d.endlessStars) || 0;
+      state.endlessBestStars = Number(d.endlessBestStars) || 0;
+      state.achievements = d.achievements && typeof d.achievements === 'object' ? d.achievements : {};
+      state.noHintClears = Number(d.noHintClears) || 0;
+      state.noHintLevels = d.noHintLevels && typeof d.noHintLevels === 'object' ? d.noHintLevels : {};
+      state.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+      state.campaignFinished = !!d.campaignFinished || Number(state.stars[20] || 0) > 0;
+      savedSession = d.session && typeof d.session === 'object' ? d.session : null;
+      if (Number(state.stars[15] || 0) > 0) state.unlocked = Math.max(state.unlocked, 16);
+      const legacyBest = Number(localStorage.getItem('cm-best-1'));
+      if (Number.isFinite(legacyBest) && legacyBest > 0 && !state.best[1]) {
+        state.best[1] = legacyBest;
+        if (legacyBest <= 10) { state.stars[1] = 3; state.unlocked = Math.max(state.unlocked, 2); }
+      }
+    } catch (e) {
+      state.coins = 0;
+    }
+  }
+
+  function persist() {
+    try {
+      const session = {
+        mode: gameMode,
+        level: currentLevel,
+        endlessNumber: endlessPuzzleNumber,
+        puzzle: gameMode === 'endless' ? puzzle : null,
+        tiles: state.tiles.map(t => ({ ...t, visDeg: undefined })),
+        moves: state.moves,
+        hints: state.hints,
+        fullReveal: state.fullReveal,
+        complete: state.complete
+      };
+      localStorage.setItem(saveKey, JSON.stringify({
+        coins: state.coins, unlocked: state.unlocked, stars: state.stars, best: state.best,
+        endlessLevel: state.endlessLevel, endlessBest: state.endlessBest, endlessSolved: state.endlessSolved,
+        endlessMoves: state.endlessMoves, endlessStars: state.endlessStars, endlessBestStars: state.endlessBestStars,
+        achievements: state.achievements, noHintClears: state.noHintClears, noHintLevels: state.noHintLevels,
+        ledger: state.ledger, campaignFinished: state.campaignFinished, session, version: 5
+      }));
+    } catch (e) {}
+  }
+
+  function recordCoin(delta, reason) {
+    if (!delta) return;
+    state.ledger.push({ id: `${Date.now()}-${state.ledger.length}`, delta, reason });
+    if (state.ledger.length > 200) state.ledger.shift();
+  }
+
+  /* --- Circuit Evaluation Engine (Fixed Endpoint & Hex Bugs) --- */
+  function ports(tile) {
+    const dirs = puzzle.hex ? HEX_DIRS : DIRS;
+    const base = puzzle.hex ? HEX_BASE : BASE;
+    return base[tile.type].map(d => dirs[(dirs.indexOf(d) + tile.rot) % (puzzle.hex ? 6 : 4)]);
+  }
+
+  function tileAt(r, c) { return state.tiles.find(t => t.r === r && t.c === c); }
+
+  function endpointAt(r, c) {
+    if (puzzle.source.r === r && puzzle.source.c === c) return { kind: 'source', port: puzzle.source.port };
+    const b = puzzle.bulbs.find(x => x.r === r && x.c === c);
+    return b ? { kind: 'bulb', port: b.port } : null;
+  }
+
+  function neighbour(r, c, d) {
+    const [dr, dc] = puzzle.hex ? HEX_VECTORS[d] : VECTORS[d];
+    return { r: r + dr, c: c + dc };
+  }
+
+  function oppositeDir(d) {
+    return puzzle.hex ? HEX_OPP[d] : OPP[d];
+  }
+
+  function evaluate() {
+    const powered = new Set();
+    const reachedBulbs = new Set();
+    const mismatches = new Set(); // Stores "r,c:dir" for live open/mismatched leads
+    const faultTiles = new Set();
+    const queue = [];
+
+    const startKey = `${puzzle.source.r},${puzzle.source.c}`;
+    queue.push({ r: puzzle.source.r, c: puzzle.source.c, from: null });
+    powered.add(startKey);
+
+    let invalid = false;
+
+    while (queue.length) {
+      const cur = queue.shift();
+      const curKey = `${cur.r},${cur.c}`;
+      const curEndpoint = endpointAt(cur.r, cur.c);
+      const curTile = tileAt(cur.r, cur.c);
+
+      let exits = curEndpoint ? [curEndpoint.port] : curTile ? ports(curTile) : [];
+      if (curTile?.switch && curTile.closed) exits = [];
+      if (curTile?.diode) {
+        const pp = ports(curTile); // pp[1] is anode (input), pp[0] is cathode (output)
+        exits = cur.from === pp[1] ? [pp[0]] : [];
+      }
+
+      for (const d of exits) {
+        const n = neighbour(cur.r, cur.c, d);
+        const opp = oppositeDir(d);
+
+        // Out of board bounds or into hidden hex corner
+        const nKey = `${n.r},${n.c}`;
+        const inBounds = n.r >= 0 && n.c >= 0 && n.r < puzzle.rows && n.c < puzzle.cols && (!puzzle.hex || puzzle.validCells.includes(nKey));
+        if (!inBounds) {
+          if (!curEndpoint) { invalid = true; mismatches.add(`${curKey}:${d}`); faultTiles.add(curKey); }
+          continue;
+        }
+
+        const ep = endpointAt(n.r, n.c);
+        const nt = tileAt(n.r, n.c);
+
+        if (!ep && !nt) {
+          if (!curEndpoint) { invalid = true; mismatches.add(`${curKey}:${d}`); faultTiles.add(curKey); }
+          continue;
+        }
+
+        // FIXED: Check ep.port === opp properly instead of truthy array [ep.port]!
+        let accepts = false;
+        if (ep) {
+          accepts = (ep.port === opp);
+        } else if (nt) {
+          if (nt.switch && nt.closed) {
+            accepts = false;
+          } else if (nt.diode) {
+            const ntp = ports(nt);
+            accepts = (ntp[1] === opp); // Diode only accepts current entering its input terminal
+          } else {
+            accepts = ports(nt).includes(opp);
+          }
+        }
+
+        if (!accepts) {
+          if (!curEndpoint) {
+            invalid = true;
+            mismatches.add(`${curKey}:${d}`);
+            faultTiles.add(curKey);
+          }
+          continue;
+        }
+
+        if (ep?.kind === 'bulb') {
+          reachedBulbs.add(nKey);
+          powered.add(nKey);
+          continue;
+        }
+        if (ep?.kind === 'source') continue;
+
+        if (!powered.has(nKey)) {
+          powered.add(nKey);
+          queue.push({ r: n.r, c: n.c, from: opp });
+        }
+      }
+    }
+
+    return {
+      powered,
+      reachedBulbs,
+      mismatches,
+      faultTiles,
+      invalid,
+      success: reachedBulbs.size === puzzle.bulbs.length && !invalid
+    };
+  }
+
+  /* --- Dynamic SVG Component Artwork --- */
+  function hexFrameSvg(strokeColor, fillGlow = '') {
+    if (!puzzle.hex) return '';
+    return `
+      ${fillGlow ? `<polygon points="50,3 95,26 95,74 50,97 5,74 5,26" fill="${fillGlow}" pointer-events="none"/>` : ''}
+      <polygon points="50,3 95,26 95,74 50,97 5,74 5,26" fill="none" stroke="${strokeColor}" stroke-width="3.2" stroke-linejoin="round" pointer-events="none"/>
+    `;
+  }
+
+  function svgForEndpoint(ep, isPowered) {
+    const coords = puzzle.hex ? HEX_COORDS : SQUARE_COORDS;
+    const [tx, ty] = coords[ep.port] || [90, 50];
+    const leadColor = isPowered ? '#48eaff' : '#6c8796';
+    const frameStroke = isPowered ? '#2ecae0' : '#29495d';
+
+    if (ep.kind === 'source') {
+      return `<svg class="tile-svg" viewBox="0 0 100 100" aria-hidden="true">
+        ${hexFrameSvg('#b9823e')}
+        <path d="M50 50 L${tx} ${ty}" stroke="${leadColor}" stroke-width="10" stroke-linecap="round"/>
+        ${isPowered ? `<path class="flow-dash" d="M50 50 L${tx} ${ty}" stroke="#d8ffff" stroke-width="4" stroke-linecap="round"/>` : ''}
+        <circle cx="${tx}" cy="${ty}" r="5" fill="${isPowered ? '#c8ffff' : '#9ab2c0'}" stroke="#244254" stroke-width="2"/>
+        <rect x="26" y="30" width="48" height="40" rx="9" fill="#1b303d" stroke="#e2a254" stroke-width="4.5"/>
+        <rect x="42" y="22" width="16" height="8" rx="2.5" fill="#f0c37e"/>
+        <path d="M40 50h20M50 40v20" stroke="#ffe1ad" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // Destination Bulb with directional lead
+    return `<svg class="tile-svg" viewBox="0 0 100 100" aria-hidden="true">
+      ${hexFrameSvg(frameStroke, isPowered ? '#39d9f215' : '')}
+      ${isPowered ? '<circle cx="50" cy="46" r="28" fill="#ffe799" opacity=".2"/>' : ''}
+      <path d="M50 50 L${tx} ${ty}" stroke="${leadColor}" stroke-width="9.5" stroke-linecap="round"/>
+      ${isPowered ? `<path class="flow-dash" d="M${tx} ${ty} L50 50" stroke="#d8ffff" stroke-width="3.8" stroke-linecap="round"/>` : ''}
+      <circle cx="${tx}" cy="${ty}" r="5" fill="${isPowered ? '#c8ffff' : '#9ab2c0'}" stroke="#244254" stroke-width="2"/>
+      <path d="M35 45a15 15 0 1 1 30 0c0 8-7 11-7 17H42c0-6-7-9-7-17Z" fill="${isPowered ? '#ffeaa6' : '#293c49'}" stroke="${isPowered ? '#ffd269' : '#7b95a4'}" stroke-width="4"/>
+      <path d="M45 46l3-5 4 5 3-5" fill="none" stroke="${isPowered ? '#d97b24' : '#637b8a'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M43 67h14M45 73h10" stroke="#b7cbd5" stroke-width="3.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function svgForWire(tile, isPowered, tileKey) {
+    const coords = puzzle.hex ? HEX_COORDS : SQUARE_COORDS;
+    const baseMap = puzzle.hex ? HEX_BASE : BASE;
+    const baseDirs = baseMap[tile.type];
+    const activeDirs = ports(tile);
+    const deg = tile.visDeg !== undefined ? tile.visDeg : tile.rot * (puzzle.hex ? 60 : 90);
+
+    const wireStroke = isPowered ? '#3fe6ff' : (tile.capacitor && tile.residual ? '#e6ad55' : '#6e8ea1');
+    const hubStroke = tile.splitter ? '#f0c065' : isPowered ? '#5df0ff' : '#587689';
+
+    // Build arms in unrotated base orientation so CSS rotation animates smoothly!
+    let arms = '';
+    baseDirs.forEach((bDir, idx) => {
+      const worldDir = activeDirs[idx];
+      const [x, y] = coords[bDir];
+      const isFault = state.mismatches.has(`${tileKey}:${worldDir}`);
+      const armColor = isFault ? '#ff6b6b' : wireStroke;
+      const switchOpen = tile.switch && tile.closed;
+
+      if (switchOpen) {
+        arms += `<path d="M${x} ${y} L${50 + (x - 50) * 0.42} ${50 + (y - 50) * 0.42}" stroke="${armColor}" stroke-width="10" stroke-linecap="round"/>`;
+      } else {
+        arms += `<path d="M50 50 L${x} ${y}" stroke="${armColor}" stroke-width="10" stroke-linecap="round"/>`;
+        if (isPowered && !isFault) {
+          arms += `<path class="flow-dash" d="M50 50 L${x} ${y}" stroke="#dcffff" stroke-width="3.6" stroke-linecap="round"/>`;
+        }
+      }
+      arms += `<circle class="${isFault ? 'fault-dot' : ''}" cx="${x}" cy="${y}" r="${isFault ? 6.2 : 5}" fill="${isFault ? '#ffdada' : isPowered ? '#c4ffff' : '#9bb4c2'}" stroke="${isFault ? '#c93838' : '#264557'}" stroke-width="2"/>`;
+    });
+
+    // Special center schematics (drawn in base orientation where straight = East[0] & West[1])
+    let centerGraphic = `<circle cx="50" cy="50" r="12.5" fill="#0a1a27" stroke="${hubStroke}" stroke-width="4"/>
+                         <circle cx="50" cy="50" r="4.8" fill="${tile.splitter ? '#ffe09c' : isPowered ? '#c8ffff' : '#829dad'}"/>`;
+
+    if (tile.diode) {
+      // Base straight: ports[0] = E (output/cathode), ports[1] = W (input/anode)
+      centerGraphic = `
+        <circle cx="50" cy="50" r="16" fill="#0a1a27" stroke="${isPowered ? '#5df0ff' : '#638396'}" stroke-width="3.5"/>
+        <polygon points="42,41 42,59 56,50" fill="${isPowered ? '#8af3ff' : '#9cb6c4'}"/>
+        <line x1="58" y1="41" x2="58" y2="59" stroke="${isPowered ? '#ffffff' : '#c7dce8'}" stroke-width="3.5" stroke-linecap="round"/>
+      `;
+    } else if (tile.switch) {
+      const open = tile.closed;
+      centerGraphic = `
+        <circle cx="36" cy="50" r="5" fill="#0d1e2c" stroke="${hubStroke}" stroke-width="3"/>
+        <circle cx="64" cy="50" r="5" fill="#0d1e2c" stroke="${hubStroke}" stroke-width="3"/>
+        <line x1="36" y1="50" x2="${open ? 60 : 64}" y2="${open ? 34 : 50}" stroke="${open ? '#f0a868' : '#7cf7c8'}" stroke-width="4.5" stroke-linecap="round"/>
+      `;
+    } else if (tile.capacitor) {
+      const capGlow = isPowered || tile.residual;
+      centerGraphic = `
+        <circle cx="50" cy="50" r="15" fill="#0c1b28" stroke="${capGlow ? '#f0b85d' : '#5f7e91'}" stroke-width="3.5"/>
+        <line x1="45" y1="39" x2="45" y2="61" stroke="${capGlow ? '#ffe2a8' : '#9eb7c5'}" stroke-width="3.8" stroke-linecap="round"/>
+        <line x1="55" y1="39" x2="55" y2="61" stroke="${capGlow ? '#ffe2a8' : '#9eb7c5'}" stroke-width="3.8" stroke-linecap="round"/>
+      `;
+    }
+
+    const fixedRivets = tile.fixed && !puzzle.hex ? `
+      <circle cx="14" cy="14" r="3" fill="#a88459"/><circle cx="86" cy="14" r="3" fill="#a88459"/>
+      <circle cx="14" cy="86" r="3" fill="#a88459"/><circle cx="86" cy="86" r="3" fill="#a88459"/>
+    ` : '';
+
+    const hexStroke = state.faultTiles.has(tileKey) ? '#ff6b6b' : isPowered ? '#2ecae0' : tile.fixed ? '#8c6b43' : '#2a4a5e';
+
+    return `<svg class="tile-svg" viewBox="0 0 100 100" aria-hidden="true">
+      ${hexFrameSvg(hexStroke, isPowered ? '#2adcf018' : '')}
+      ${fixedRivets}
+      <g class="rot-group" style="transform: rotate(${deg}deg)">
+        ${arms}
+        ${centerGraphic}
+      </g>
+    </svg>`;
+  }
+
+  /* --- Efficient In-Place DOM Rendering --- */
+  function boardSignature() {
+    return `${gameMode}-${currentLevel}-${endlessPuzzleNumber}-${!!puzzle.hex}-${state.tiles.length}`;
+  }
+
+  function projectedStars() {
+    if (state.fullReveal) return 0;
+    if (state.hints >= 3) return 1;
+    if (state.hints > 0) return 2;
+    if (state.moves <= puzzle.optimal + 2) return 3;
+    if (state.moves <= puzzle.optimal + 5) return 2;
+    return 1;
+  }
+
+  function syncHeaders() {
+    $('levelLabel').textContent = gameMode === 'campaign'
+      ? `LEVEL ${String(currentLevel).padStart(2, '0')}`
+      : `ENDLESS · ${String(endlessPuzzleNumber).padStart(2, '0')}`;
+    $('levelSubtitle').textContent = puzzle.hex ? 'Align the hexagonal grid' : 'Restore the circuit';
+    $('board').setAttribute('aria-label', puzzle.hex ? 'Hexagonal circuit puzzle board' : 'Circuit puzzle board');
+    $('boardTitle').innerHTML = puzzle.hex
+      ? (gameMode === 'endless'
+          ? 'ENDLESS HEX <span style="color:var(--cyan)">/</span> MILESTONE'
+          : (currentLevel === 20 ? 'HEX CIRCUIT <span style="color:var(--cyan)">/</span> FINAL CHALLENGE' : 'HEX CIRCUIT <span style="color:var(--cyan)">/</span> 19 TILES'))
+      : 'POWER GRID <span style="color:var(--cyan)">/</span> 05 × 05';
+    $('controlHint').textContent = puzzle.hex
+      ? 'Tap a wire to rotate 60° · Arrow keys + Space'
+      : 'Tap a wire to rotate 90° · Arrow keys + Space';
+  }
+
+  function ensureBoardDOM() {
+    const sig = boardSignature();
+    const board = $('board');
+    if (boardBuiltFor === sig && board.children.length === puzzle.rows * puzzle.cols) return;
+    boardBuiltFor = sig;
+
+    board.classList.toggle('hex-board', !!puzzle.hex);
+    board.style.gridTemplateColumns = `repeat(${puzzle.cols}, minmax(0, 1fr))`;
+    board.style.gridTemplateRows = `repeat(${puzzle.rows}, minmax(0, 1fr))`;
+    board.innerHTML = '';
+
+    for (let r = 0; r < puzzle.rows; r++) {
+      for (let c = 0; c < puzzle.cols; c++) {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        const key = `${r},${c}`;
+        const valid = !puzzle.hex || puzzle.validCells.includes(key);
+        if (puzzle.hex && valid) cell.style.setProperty('--hex-row', r);
+        if (!valid) {
+          cell.className = 'cell empty';
+          cell.style.visibility = 'hidden';
+          cell.disabled = true;
+        } else {
+          cell.addEventListener('click', () => {
+            const t = tileAt(r, c);
+            if (t) rotate(t, 1);
+          });
+          cell.addEventListener('contextmenu', e => {
+            const t = tileAt(r, c);
+            if (t) { e.preventDefault(); rotate(t, -1); }
+          });
+        }
+        board.appendChild(cell);
+      }
+    }
+  }
+
+  function render() {
+    ensureBoardDOM();
+    syncHeaders();
+
+    const board = $('board');
+    const cells = board.children;
+    let idx = 0;
+
+    for (let r = 0; r < puzzle.rows; r++) {
+      for (let c = 0; c < puzzle.cols; c++) {
+        const cell = cells[idx++];
+        const key = `${r},${c}`;
+        const valid = !puzzle.hex || puzzle.validCells.includes(key);
+        if (!valid) continue;
+
+        const ep = endpointAt(r, c);
+        const tile = tileAt(r, c);
+        const blocked = (puzzle.blocked || []).some(x => x[0] === r && x[1] === c);
+        const on = state.powered.has(key);
+        const hasFault = state.faultTiles.has(key);
+
+        if (blocked) {
+          cell.className = 'cell blocked' + (puzzle.hex ? ' hex-cell' : '');
+          cell.disabled = true;
+          cell.innerHTML = `${hexFrameSvg('#705038')}<span class="part-label">DAMAGED</span>`;
+          cell.setAttribute('aria-label', `Row ${r + 1} Column ${c + 1}: Blocked damaged tile`);
+        } else if (ep) {
+          cell.className = 'cell endpoint-cell' + (puzzle.hex ? ' hex-cell' : '') + (on ? ' powered' : '');
+          cell.tabIndex = -1;
+          cell.innerHTML = svgForEndpoint(ep, on);
+          cell.setAttribute('aria-label', ep.kind === 'source'
+            ? `Battery power source pointing ${ep.port}`
+            : `Destination bulb pointing ${ep.port}, ${on ? 'powered' : 'unpowered'}`);
+        } else if (tile) {
+          const classes = ['cell'];
+          if (puzzle.hex) classes.push('hex-cell');
+          if (!tile.fixed) classes.push('interactive');
+          if (on) classes.push('powered');
+          if (hasFault) classes.push('mismatched');
+          if (tile.fixed) classes.push('fixed');
+          if (tile.capacitor && (tile.charged || tile.residual)) classes.push('capacitor-charged');
+          if (state.selected === key) classes.push('selected');
+          if (tile.hintGlow) classes.push('hint-glow');
+          cell.className = classes.join(' ');
+          cell.tabIndex = 0;
+
+          // Keep existing SVG node if present so CSS transform transitions smoothly!
+          const existingGroup = cell.querySelector('.rot-group');
+          const deg = tile.visDeg !== undefined ? tile.visDeg : tile.rot * (puzzle.hex ? 60 : 90);
+          const stateHash = `${on}-${hasFault}-${tile.closed}-${tile.charged}-${tile.residual}`;
+
+          if (existingGroup && cell.dataset.renderHash === stateHash) {
+            existingGroup.style.transform = `rotate(${deg}deg)`;
+          } else {
+            cell.dataset.renderHash = stateHash;
+            let label = '';
+            if (tile.fixed) label = '<span class="part-label">FIXED</span>';
+            else if (tile.diode) label = '<span class="part-label">DIODE</span>';
+            else if (tile.switch) label = `<span class="part-label">${tile.closed ? 'OPEN' : 'CLOSED'}</span>`;
+            else if (tile.capacitor) label = `<span class="part-label">${tile.charged ? 'CHARGED' : tile.residual ? 'HOLD' : 'CAP'}</span>`;
+            else if (tile.splitter) label = '<span class="part-label">SPLIT</span>';
+            cell.innerHTML = svgForWire(tile, on, key) + label;
+          }
+
+          const angle = tile.rot * (puzzle.hex ? 60 : 90);
+          cell.setAttribute('aria-label', tile.switch
+            ? `Row ${r + 1} Col ${c + 1}: Switch ${tile.closed ? 'open (off)' : 'closed (on)'}. Activate to toggle.`
+            : tile.fixed
+              ? `Row ${r + 1} Col ${c + 1}: Fixed ${tile.type} wire.`
+              : `Row ${r + 1} Col ${c + 1}: ${tile.diode ? 'One-way diode' : tile.type + ' wire'}, ${angle} degrees.`);
+        } else {
+          cell.className = 'cell empty' + (puzzle.hex ? ' hex-cell' : '');
+          cell.tabIndex = -1;
+          cell.innerHTML = hexFrameSvg('#1b3344');
+          cell.setAttribute('aria-label', `Empty cell ${r + 1}, ${c + 1}`);
+        }
+      }
+    }
+
+    // HUD Updates
+    $('moves').textContent = state.moves;
+    $('optimal').textContent = puzzle.optimal;
+    $('best').textContent = gameMode === 'campaign' ? (state.best[currentLevel] ?? '—') : (state.endlessBest || '—');
+    $('coinPill').textContent = `◈ ${state.coins}`;
+    $('levelPill').textContent = gameMode === 'campaign'
+      ? `CAMPAIGN · ${String(currentLevel).padStart(2, '0')} / 20`
+      : `ENDLESS · ${String(endlessPuzzleNumber).padStart(2, '0')}`;
+    $('hintCount').textContent = `Hints: ${state.hints}`;
+    $('bulbCount').textContent = `${state.bulbsPowered} / ${puzzle.bulbs.length}`;
+    $('bulbBar').style.width = `${(100 * state.bulbsPowered) / puzzle.bulbs.length}%`;
+    $('undoBtn').disabled = undoStack.length === 0 || state.complete;
+
+    const pStars = projectedStars();
+    $('starPreview').textContent = '★'.repeat(pStars) + '☆'.repeat(3 - pStars);
+
+    const bs = $('boardState');
+    const shell = $('boardShell');
+    shell.classList.toggle('solved', state.complete);
+    shell.classList.toggle('fault', !state.complete && state.faultTiles.size > 0);
+
+    if (state.complete) {
+      bs.textContent = 'CIRCUIT RESTORED';
+      bs.className = 'state-done';
+    } else if (state.faultTiles.size > 0) {
+      bs.textContent = 'TERMINAL MISMATCH';
+      bs.className = 'state-warn';
+    } else if (state.powered.size > 1) {
+      bs.textContent = 'CURRENT FLOWING';
+      bs.className = 'state-good';
+    } else {
+      bs.textContent = 'AWAITING CONNECTION';
+      bs.className = '';
+    }
+  }
+
+  /* --- Gameplay Loop & Interactions --- */
+  let lastFeedback = '';
+
+  function update() {
+    const result = evaluate();
+    state.tiles.forEach(t => {
+      if (t.capacitor) {
+        const nowCharged = result.powered.has(`${t.r},${t.c}`);
+        if (nowCharged) { t.charged = true; t.residual = false; }
+        else if (t.charged) { t.charged = false; t.residual = true; } // Holds surge charge for 1 step!
+        else { t.residual = false; }
+      }
+    });
+
+    if (humNodes) setHum(result.powered.size > 1 ? 0.72 : 0.42);
+    state.powered = result.powered;
+    state.mismatches = result.mismatches;
+    state.faultTiles = result.faultTiles;
+    state.bulbsPowered = result.reachedBulbs.size;
+
+    render();
+
+    if (result.success && !state.complete) {
+      state.complete = true;
+      render();
+      sfx('complete');
+      try { if (navigator.vibrate && localStorage.getItem('cm-haptics') !== 'off') navigator.vibrate([18, 40, 28]); } catch (e) {}
+      setTimeout(() => showComplete(), 420);
+    } else if (result.invalid) {
+      if (lastFeedback !== 'mismatch') sfx('mismatch');
+      lastFeedback = 'mismatch';
+      setMessage('Open live wire detected (highlighted in red). Align adjacent terminals.', 'warn');
+    } else if (state.bulbsPowered > 0) {
+      if (lastFeedback !== 'power') sfx('power');
+      lastFeedback = 'power';
+      setMessage(`Powering ${state.bulbsPowered} of ${puzzle.bulbs.length} destinations. Keep going!`, 'good');
+    } else {
+      lastFeedback = '';
+      setMessage('Connect the battery lead to illuminate every bulb.', '');
+    }
+  }
+
+  function symmetryMatches(tile, rotA, rotB) {
+    // Diodes are directional: ports[0] is output, ports[1] is input — order matters!
+    if (tile.diode) {
+      return ports({ ...tile, rot: rotA }).join(',') === ports({ ...tile, rot: rotB }).join(',');
+    }
+    return ports({ ...tile, rot: rotA }).slice().sort().join(',') === ports({ ...tile, rot: rotB }).slice().sort().join(',');
+  }
+
+  function rotate(tile, step = 1) {
+    if (state.complete || !tile || tile.fixed) return;
+    tile.hintGlow = false;
+
+    const modulus = puzzle.hex ? 6 : 4;
+    const degStep = puzzle.hex ? 60 : 90;
+
+    undoStack.push({
+      r: tile.r, c: tile.c,
+      rot: tile.rot,
+      visDeg: tile.visDeg ?? (tile.rot * degStep),
+      closed: tile.closed
+    });
+    if (undoStack.length > 60) undoStack.shift();
+
+    if (tile.switch) {
+      tile.closed = !tile.closed;
+      state.moves++;
+      state.selected = `${tile.r},${tile.c}`;
+      sfx('rotate');
+      update();
+      persist();
+      return;
+    }
+
+    const prevRot = tile.rot;
+    const nextRot = (tile.rot + step + modulus) % modulus;
+    const curVis = tile.visDeg !== undefined ? tile.visDeg : prevRot * degStep;
+    tile.visDeg = curVis + step * degStep;
+    tile.rot = nextRot;
+    state.selected = `${tile.r},${tile.c}`;
+
+    // Cross tiles have identical ports across rotations: animate spin without penalizing moves
+    if (symmetryMatches(tile, prevRot, nextRot)) {
+      undoStack.pop();
+      render();
+      setTimeout(() => { state.selected = null; render(); }, 170);
+      return;
+    }
+
+    state.moves++;
+    sfx('rotate');
+    try { if (navigator.vibrate && localStorage.getItem('cm-haptics') !== 'off') navigator.vibrate(8); } catch (e) {}
+    update();
+    persist();
+    setTimeout(() => { if (state.selected === `${tile.r},${tile.c}`) { state.selected = null; render(); } }, 220);
+  }
+
+  function undoMove() {
+    if (!undoStack.length || state.complete) return;
+    const last = undoStack.pop();
+    const tile = tileAt(last.r, last.c);
+    if (!tile) return;
+    tile.rot = last.rot;
+    tile.visDeg = last.visDeg;
+    if (tile.switch) tile.closed = last.closed;
+    state.moves = Math.max(0, state.moves - 1);
+    state.selected = `${tile.r},${tile.c}`;
+    sfx('rotate');
+    update();
+    persist();
+  }
+
+  /* --- Keyboard Grid Navigation --- */
+  $('board').addEventListener('keydown', e => {
+    const active = document.activeElement;
+    if (!active || !active.classList.contains('cell')) return;
+    const r = Number(active.dataset.r), c = Number(active.dataset.c);
+    const tile = tileAt(r, c);
+
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      if (tile) rotate(tile, e.shiftKey ? -1 : 1);
+      return;
+    }
+    if (e.key === 'q' || e.key === 'Q') {
+      e.preventDefault();
+      if (tile) rotate(tile, -1);
+      return;
+    }
+    const moveMap = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moveMap[e.key]) {
+      e.preventDefault();
+      const [dr, dc] = moveMap[e.key];
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nc >= 0 && nr < puzzle.rows && nc < puzzle.cols) {
+        const target = $('board').querySelector(`.cell[data-r="${nr}"][data-c="${nc}"]`);
+        if (target && target.tabIndex === 0 && !target.disabled) { target.focus(); break; }
+        nr += dr; nc += dc;
+      }
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey || document.activeElement?.tagName !== 'INPUT')) {
+      if (!document.querySelector('.overlay.show')) { e.preventDefault(); undoMove(); }
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.overlay.show').forEach(ov => ov.classList.remove('show'));
+    }
+  });
+
+  function setMessage(t, kind) {
+    const m = $('message');
+    m.textContent = t;
+    m.className = 'message ' + (kind || '');
+  }
+
+  function restart() {
+    puzzle = gameMode === 'campaign'
+      ? (LEVELS[currentLevel] || LEVELS[20])
+      : (window.cmCurrentEndless || makeEndlessPuzzle(endlessPuzzleNumber));
+    window.cmCurrentEndless = puzzle;
+    const degStep = puzzle.hex ? 60 : 90;
+    state.tiles = puzzle.tiles.map(t => ({ ...t, visDeg: t.rot * degStep, hintGlow: false, charged: false, residual: false }));
+    state.moves = 0;
+    state.hints = 0;
+    state.fullReveal = false;
+    state.complete = false;
+    state.selected = null;
+    state.powered = new Set();
+    state.mismatches = new Set();
+    state.faultTiles = new Set();
+    state.bulbsPowered = 0;
+    undoStack = [];
+    boardBuiltFor = ''; // Force fresh DOM build on level/restart
+    $('completeOverlay').classList.remove('show');
+    update();
+    persist();
+  }
+
+  function awardAchievement(id, title, reward) {
+    if (state.achievements[id]) return;
+    state.achievements[id] = true;
+    const paid = state.fullReveal ? 0 : reward;
+    state.coins += paid;
+    recordCoin(paid, `Medal: ${title}`);
+    persist();
+    setMessage(`Medal unlocked: ${title}${paid ? ` · +${paid} ◈` : ''}`, 'good');
+  }
+
+  function showComplete() {
+    const stars = projectedStars();
+    const capTiles = state.tiles.filter(t => t.capacitor);
+    const capBonus = (!state.fullReveal && !testMode && capTiles.length > 0 && capTiles.every(t => t.charged)) ? 10 : 0;
+
+    $('modalStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('resMoves').textContent = state.moves;
+    $('resOptimal').textContent = puzzle.optimal;
+
+    if (gameMode === 'endless' && testMode) {
+      $('resReward').textContent = 'TEST';
+      $('resultText').textContent = `Endless Testing Mode · ${state.hints} hints used. Records and coins unchanged.`;
+      $('continueBtn').textContent = 'Next Test Circuit';
+      $('completeOverlay').classList.add('show');
+      return;
+    }
+
+    if (gameMode === 'endless') {
+      state.endlessSolved++;
+      state.endlessMoves += state.moves;
+      state.endlessStars += stars;
+      state.endlessBestStars = Math.max(state.endlessBestStars, stars);
+      state.endlessBest = Math.max(state.endlessBest, endlessPuzzleNumber);
+      state.endlessLevel = endlessPuzzleNumber + 1;
+
+      const reward = (state.fullReveal ? 0 : stars === 3 ? 100 : stars === 2 ? 80 : 50) + capBonus;
+      state.coins += reward;
+      recordCoin(reward, `Endless circuit ${endlessPuzzleNumber}`);
+      if (state.endlessSolved >= 10) awardAchievement('endless10', 'Endless Explorer', 100);
+      if (puzzle.hex) awardAchievement('hex', 'Hex Specialist', 50);
+
+      persist();
+      $('coinPill').textContent = `◈ ${state.coins}`;
+      $('resReward').textContent = `+${reward} ◈`;
+      $('resultText').textContent = `Endless Circuit #${endlessPuzzleNumber} cleared${capBonus ? ' (includes +10 ◈ capacitor surge bonus)' : ''}!`;
+      $('continueBtn').textContent = 'Next Endless Circuit';
+      $('completeOverlay').classList.add('show');
+      return;
+    }
+
+    if (testMode) {
+      $('resReward').textContent = 'TEST';
+      $('resultText').textContent = `Campaign Testing Mode · ${state.hints} hints used. Normal records unchanged.`;
+      $('continueBtn').textContent = currentLevel < 20 ? 'Next Test Level' : 'Campaign Map';
+      $('completeOverlay').classList.add('show');
+      return;
+    }
+
+    const oldStars = Number(state.stars[currentLevel] || 0);
+    const oldBest = Number(state.best[currentLevel] || Infinity);
+    const improved = stars > oldStars;
+    const firstClear = !oldStars;
+    const reward = state.fullReveal ? 0
+      : firstClear ? (stars === 3 ? 100 : stars === 2 ? 80 : 50)
+      : improved ? (stars - oldStars === 1 ? (oldStars === 1 ? 30 : 20) : 50) : 0;
+
+    state.stars[currentLevel] = Math.max(oldStars, stars);
+    state.best[currentLevel] = Math.min(oldBest, state.moves);
+    state.unlocked = Math.max(state.unlocked, Math.min(20, currentLevel + 1));
+    if (currentLevel === 20) state.campaignFinished = true;
+    state.coins += reward;
+    recordCoin(reward, `Campaign level ${currentLevel}`);
+
+    if (state.hints === 0 && !state.fullReveal && !state.noHintLevels[currentLevel]) {
+      state.noHintLevels[currentLevel] = true;
+      state.noHintClears++;
+      if (state.noHintClears >= 5) awardAchievement('nohint5', 'Pure Connection', 100);
+    }
+    if (currentLevel === 10 || currentLevel === 20) awardAchievement('hex', 'Hex Specialist', 50);
+    if (Object.keys(state.stars).filter(k => Number(state.stars[k]) > 0).length >= 10) {
+      awardAchievement('campaign10', 'Circuit Apprentice', 100);
+    }
+
+    persist();
+    $('coinPill').textContent = `◈ ${state.coins}`;
+    $('resReward').textContent = reward ? `+${reward} ◈` : 'Cleared';
+    $('resultText').textContent = `Best rating: ${state.stars[currentLevel]}★ · Best moves: ${state.best[currentLevel]}${state.hints ? ` · ${state.hints} hint(s)` : ' · No hints used'}.`;
+    $('continueBtn').textContent = currentLevel < 20 ? 'Next Level' : 'Campaign Complete · Play Endless';
+    $('completeOverlay').classList.add('show');
+  }
+
+  /* --- Game Hub, Hints & Emergency Quiz --- */
+  function openHub(page = 'campaign') {
+    $('hubOverlay').classList.add('show');
+    renderHub(page);
+  }
+
+  function difficultyName(level) {
+    return level < 4 ? 'Easy' : level < 8 ? 'Medium' : level < 13 ? 'Hard' : 'Expert';
+  }
+
+  function renderHub(page) {
+    document.querySelectorAll('[data-hub]').forEach(b => b.classList.toggle('primary', b.dataset.hub === page));
+    const content = $('hubContent');
+
+    if (page === 'campaign') {
+      $('hubTitle').textContent = 'Campaign Progress';
+      $('hubSubtitle').textContent = '20 handcrafted circuits with hexagonal milestones at 10 & 20.';
+      const nodes = Array.from({ length: 20 }, (_, i) => {
+        const n = i + 1;
+        const unlocked = testMode || n <= state.unlocked;
+        const stars = Number(state.stars[n] || 0);
+        const isHex = LEVELS[n]?.hex;
+        return `<button class="map-node ${gameMode === 'campaign' && n === currentLevel ? 'current' : ''} ${unlocked ? 'unlocked' : 'locked'}" type="button" data-level="${n}" ${unlocked ? '' : 'disabled'}>
+          <b>${String(n).padStart(2, '0')}</b>
+          <small>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</small>
+          ${isHex ? '<span class="hex-badge">⬡ HEX</span>' : ''}
+        </button>`;
+      }).join('');
+
+      const lastTx = state.ledger.length ? state.ledger[state.ledger.length - 1] : null;
+      content.innerHTML = `
+        <div class="hub-card">
+          <div class="hub-stat"><span>Levels cleared</span><b>${Object.keys(state.stars).filter(k => Number(state.stars[k]) > 0).length} / 20</b></div>
+          <div class="hub-stat"><span>Total stars</span><b>${Object.values(state.stars).reduce((a, b) => a + Number(b || 0), 0)} / 60</b></div>
+          <div class="hub-stat"><span>Balance</span><b>◈ ${state.coins}</b></div>
+          <p>Latest ledger: ${lastTx ? `${lastTx.delta > 0 ? '+' : ''}${lastTx.delta} ◈ (${lastTx.reason})` : 'No coin activity yet.'}</p>
+          <button class="btn test-mode-btn ${testMode ? 'active' : ''}" type="button" id="testModeBtn">Testing Mode: ${testMode ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="map-grid">${nodes}</div>`;
+
+      content.querySelectorAll('[data-level]').forEach(btn => btn.addEventListener('click', () => {
+        currentLevel = Number(btn.dataset.level);
+        gameMode = 'campaign';
+        window.cmCurrentEndless = null;
+        $('hubOverlay').classList.remove('show');
+        restart();
+      }));
+      $('testModeBtn').onclick = () => {
+        testMode = !testMode;
+        localStorage.setItem('cm-test-mode', testMode ? 'on' : 'off');
+        renderHub('campaign');
+      };
+    } else if (page === 'endless') {
+      $('hubTitle').textContent = 'Endless Circuit';
+      $('hubSubtitle').textContent = 'Procedural networks featuring diodes, switches, capacitors & hex milestones.';
+      const canPlay = state.campaignFinished || Number(state.stars[20] || 0) > 0 || testMode;
+      content.innerHTML = `
+        <div class="hub-card">
+          <h4>Personal Endless Record</h4>
+          <div class="hub-stat"><span>Highest circuit</span><b>${state.endlessBest || '—'}</b></div>
+          <div class="hub-stat"><span>Circuits solved</span><b>${state.endlessSolved}</b></div>
+          <div class="hub-stat"><span>Total rotations</span><b>${state.endlessMoves}</b></div>
+          <div class="hub-stat"><span>Stars earned</span><b>${state.endlessStars} ★</b></div>
+          <div class="hub-stat"><span>Current tier</span><b>${difficultyName(state.endlessLevel)}</b></div>
+          <button class="btn primary" type="button" id="startEndless" ${canPlay ? '' : 'disabled'}>
+            ${testMode ? 'Launch Endless (Testing)' : canPlay ? (state.endlessSolved ? `Continue Circuit #${state.endlessLevel}` : 'Start Endless Circuit') : 'Clear Campaign Level 20 to Unlock'}
+          </button>
+        </div>`;
+      $('startEndless').onclick = () => {
+        gameMode = 'endless';
+        endlessPuzzleNumber = state.endlessLevel;
+        window.cmCurrentEndless = makeEndlessPuzzle(endlessPuzzleNumber);
+        $('hubOverlay').classList.remove('show');
+        restart();
+      };
+    } else if (page === 'achievements') {
+      $('hubTitle').textContent = 'Service Medals';
+      $('hubSubtitle').textContent = 'One-time engineering milestones with coin bonuses.';
+      const list = [
+        ['campaign10', 'Circuit Apprentice', 'Complete 10 campaign levels', 100],
+        ['nohint5', 'Pure Connection', 'Complete 5 campaign levels without hints', 100],
+        ['hex', 'Hex Specialist', 'Complete any hexagonal circuit', 50],
+        ['endless10', 'Endless Explorer', 'Solve 10 Endless circuits', 100]
+      ];
+      content.innerHTML = list.map(([id, t, d, r]) => `
+        <div class="achievement ${state.achievements[id] ? '' : 'locked'}">
+          <div class="medal">${state.achievements[id] ? '🏅' : '◇'}</div>
+          <div><b>${t}</b><small>${d} · +${r} ◈</small></div>
+          <span style="margin-left:auto;color:var(--green);font-weight:700">${state.achievements[id] ? '✓' : '—'}</span>
+        </div>`).join('');
+    } else {
+      $('hubTitle').textContent = 'Settings';
+      $('hubSubtitle').textContent = 'Audio, haptics, and local save data.';
+      const pref = (k, def) => localStorage.getItem(k) === null ? def : localStorage.getItem(k) === 'on';
+      content.innerHTML = `
+        <div class="hub-card">
+          <label class="setting-row">Sound effects <input type="checkbox" id="setSound" ${soundOn ? 'checked' : ''}></label>
+          <label class="setting-row">Ambient electrical hum <input type="checkbox" id="setHum" ${pref('cm-hum', true) ? 'checked' : ''}></label>
+          <label class="setting-row">Haptic vibration <input type="checkbox" id="setHaptics" ${pref('cm-haptics', true) ? 'checked' : ''}></label>
+          <button class="btn danger-btn" type="button" id="resetProgress" style="margin-top:14px">Reset All Local Progress</button>
+          <p>Erases campaign stars, Endless stats, coins, and medals stored on this device.</p>
+        </div>`;
+      $('setSound').onchange = e => {
+        soundOn = e.target.checked;
+        localStorage.setItem('cm-sound', soundOn ? 'on' : 'off');
+        syncSoundButton();
+        if (soundOn) { startHum(); sfx('hint'); } else stopHum();
+      };
+      $('setHum').onchange = e => {
+        localStorage.setItem('cm-hum', e.target.checked ? 'on' : 'off');
+        if (!e.target.checked) stopHum(); else if (soundOn) startHum();
+      };
+      $('setHaptics').onchange = e => localStorage.setItem('cm-haptics', e.target.checked ? 'on' : 'off');
+      $('resetProgress').onclick = () => {
+        if (confirm('Erase all Circuit Master progress, medals, and coins on this device?')) {
+          localStorage.removeItem(saveKey);
+          localStorage.removeItem('cm-best-1');
+          localStorage.removeItem('cm-recovery-used');
+          Object.assign(state, {
+            coins: 0, unlocked: 1, stars: {}, best: {}, endlessLevel: 1, endlessBest: 0,
+            endlessSolved: 0, endlessMoves: 0, endlessStars: 0, endlessBestStars: 0,
+            achievements: {}, ledger: [], noHintClears: 0, noHintLevels: {}, campaignFinished: false
+          });
+          gameMode = 'campaign'; currentLevel = 1; window.cmCurrentEndless = null;
+          persist(); renderHub('settings'); restart();
+        }
+      };
+    }
+  }
+
+  function progressiveHint() {
+    if (state.complete) return;
+    if (state.coins < 50) {
+      setMessage('Need 50 ◈ for a hint. Try the Emergency Recovery Quiz!', 'warn');
+      $('hintOverlay').classList.remove('show');
+      return;
+    }
+
+    state.tiles.forEach(t => t.hintGlow = false);
+    const wrong = state.tiles.filter(t => t.solutionRot !== undefined && !symmetryMatches(t, t.rot, t.solutionRot));
+    const closedSwitches = state.tiles.filter(t => t.switch && t.closed);
+    const candidates = wrong.length ? wrong : closedSwitches;
+
+    if (!candidates.length) {
+      setMessage('All solution tiles are aligned—disconnect any extra short-circuiting branches!', 'warn');
+      $('hintOverlay').classList.remove('show');
+      return;
+    }
+
+    state.coins -= 50;
+    recordCoin(-50, 'Progressive hint');
+    state.hints++;
+    sfx('hint');
+
+    const target = candidates[0];
+    const degStep = puzzle.hex ? 60 : 90;
+
+    if (state.hints % 3 === 1) {
+      target.hintGlow = true;
+      state.selected = `${target.r},${target.c}`;
+      setMessage(`Hint: Check the pulsing ${target.diode ? 'one-way diode' : target.switch ? 'open switch' : target.type + ' tile'}.`, 'warn');
+    } else if (state.hints % 3 === 2) {
+      if (target.solutionRot !== undefined) {
+        target.rot = target.solutionRot;
+        target.visDeg = target.solutionRot * degStep;
+      }
+      if (target.switch) target.closed = false;
+      target.hintGlow = true;
+      setMessage('Hint: Tile aligned to its optimal orientation!', 'good');
+      update();
+    } else {
+      candidates.slice(0, 3).forEach(t => t.hintGlow = true);
+      setMessage('Hint: Highlighted up to 3 misaligned components along the route.', 'warn');
+    }
+    render();
+    persist();
+    $('hintOverlay').classList.remove('show');
+  }
+
+  function revealSolution() {
+    if (state.complete) return;
+    if (state.coins < 150) {
+      setMessage('You need 150 ◈ for a full solution reveal.', 'warn');
+      $('hintOverlay').classList.remove('show');
+      return;
+    }
+    state.coins -= 150;
+    recordCoin(-150, 'Full solution reveal');
+    state.hints = Math.max(3, state.hints + 1);
+    state.fullReveal = true;
+    const degStep = puzzle.hex ? 60 : 90;
+    state.tiles.forEach(t => {
+      t.hintGlow = false;
+      if (t.solutionRot !== undefined) {
+        t.rot = t.solutionRot;
+        t.visDeg = t.solutionRot * degStep;
+      }
+      if (t.switch) t.closed = false;
+    });
+    $('hintOverlay').classList.remove('show');
+    persist();
+    update();
+  }
+
+  /* --- Emergency Recovery Quiz --- */
+  let recoveryRound = 0, recoveryCorrect = 0;
+  const recoveryQuestions = [
+    { q: 'Which wire connects two opposite terminals straight across (e.g., West to East)?', a: ['Corner', 'Straight', 'T-junction', 'Diode blocked'], correct: 1 },
+    { q: 'Which component connects two perpendicular directions 90° apart (e.g., North and East)?', a: ['Corner', 'Straight', 'Open Switch', 'Blocked Tile'], correct: 0 },
+    { q: 'What happens when current hits the cathode bar (output end) of a one-way Diode backward?', a: ['It doubles voltage', 'Current is blocked', 'It rotates adjacent tiles', 'It powers all bulbs'], correct: 1 }
+  ];
+
+  function startRecovery() {
+    $('hintOverlay').classList.remove('show');
+    if (localStorage.getItem('cm-recovery-used') === 'yes') {
+      $('recoveryTitle').textContent = 'Recovery Already Used';
+      $('recoveryQuestion').textContent = 'The one-time emergency power quiz has already been completed on this device.';
+      $('recoveryChoices').innerHTML = '';
+      $('recoveryFeedback').textContent = 'Replay earlier levels for higher star ratings to earn extra coins!';
+      $('recoveryNext').disabled = true;
+      $('recoveryOverlay').classList.add('show');
+      return;
+    }
+    recoveryRound = 0;
+    recoveryCorrect = 0;
+    localStorage.setItem('cm-recovery-used', 'yes');
+    showRecoveryQuestion();
+    $('recoveryOverlay').classList.add('show');
+  }
+
+  function showRecoveryQuestion() {
+    const q = recoveryQuestions[recoveryRound];
+    $('recoveryTitle').textContent = `Recovery Quiz ${recoveryRound + 1} / 3`;
+    $('recoveryQuestion').textContent = q.q;
+    $('recoveryFeedback').textContent = 'Select the correct engineering answer (+25 ◈).';
+    $('recoveryNext').disabled = true;
+    $('recoveryNext').textContent = recoveryRound === 2 ? 'Claim Coins' : 'Next Question';
+    $('recoveryChoices').innerHTML = q.a.map((a, i) => `<button class="btn recovery-choice" type="button" data-choice="${i}">${a}</button>`).join('');
+    $('recoveryChoices').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (!$('recoveryNext').disabled) return;
+      const ok = Number(b.dataset.choice) === q.correct;
+      b.classList.add(ok ? 'primary' : 'danger-btn');
+      if (ok) {
+        recoveryCorrect++;
+        sfx('power');
+        $('recoveryFeedback').textContent = 'Correct! +25 ◈ queued.';
+      } else {
+        sfx('mismatch');
+        $('recoveryFeedback').textContent = `Incorrect — answer: ${q.a[q.correct]}.`;
+      }
+      $('recoveryNext').disabled = false;
+    });
+  }
+
+  function nextRecovery() {
+    recoveryRound++;
+    if (recoveryRound >= 3) {
+      const earned = recoveryCorrect * 25;
+      state.coins += earned;
+      recordCoin(earned, 'Emergency recovery quiz');
+      persist();
+      $('coinPill').textContent = `◈ ${state.coins}`;
+      $('recoveryTitle').textContent = 'Recovery Complete';
+      $('recoveryQuestion').textContent = `You earned ${earned} ◈ (${recoveryCorrect}/3 correct).`;
+      $('recoveryChoices').innerHTML = '';
+      $('recoveryFeedback').textContent = 'Coins have been added to your balance.';
+      $('recoveryNext').disabled = true;
+      return;
+    }
+    showRecoveryQuestion();
+  }
+
+  /* --- Web Audio Synthesizer --- */
+  let audioCtx = null;
+  let soundOn = localStorage.getItem('cm-sound') !== 'off';
+  let humNodes = null;
+
+  function syncSoundButton() {
+    const b = $('soundBtn');
+    if (!b) return;
+    b.textContent = soundOn ? '♫' : '♪';
+    b.classList.toggle('muted', !soundOn);
+    b.setAttribute('aria-label', soundOn ? 'Mute sound effects' : 'Enable sound effects');
+  }
+
+  function audioReady() {
+    if (!soundOn) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function startHum() {
+    const ctx = audioReady();
+    if (!ctx || humNodes) return;
+    const build = () => {
+      if (!soundOn || localStorage.getItem('cm-hum') === 'off' || humNodes || ctx.state !== 'running') return;
+      try {
+        const master = ctx.createGain(), filter = ctx.createBiquadFilter();
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const g1 = ctx.createGain(), g2 = ctx.createGain();
+        filter.type = 'lowpass'; filter.frequency.value = 240;
+        g1.gain.value = .55; g2.gain.value = .24; master.gain.value = .0001;
+        o1.type = 'sine'; o1.frequency.value = 110;
+        o2.type = 'triangle'; o2.frequency.value = 165;
+        o1.connect(g1); o2.connect(g2); g1.connect(filter); g2.connect(filter);
+        filter.connect(master); master.connect(ctx.destination);
+        o1.start(); o2.start();
+        humNodes = { master, o1, o2 };
+        setHum(state.powered.size > 1 ? 0.65 : 0.35);
+      } catch (e) { humNodes = null; }
+    };
+    if (ctx.state === 'running') build(); else ctx.resume().then(build).catch(() => {});
+  }
+
+  function setHum(amount) {
+    if (!humNodes || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    humNodes.master.gain.cancelScheduledValues(t);
+    const target = (soundOn && localStorage.getItem('cm-hum') !== 'off') ? amount * 0.045 : 0;
+    humNodes.master.gain.setTargetAtTime(target, t, 0.45);
+  }
+
+  function stopHum() {
+    if (!humNodes || !audioCtx) return;
+    setHum(0);
+    const nodes = humNodes;
+    humNodes = null;
+    setTimeout(() => { try { nodes.o1.stop(); nodes.o2.stop(); } catch (e) {} }, 700);
+  }
+
+  function tone(freq, duration = .07, wave = 'sine', gain = .035, delay = 0) {
+    const ctx = audioReady();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime + delay;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + duration + .02);
+    } catch (e) {}
+  }
+
+  function sfx(name) {
+    if (!soundOn) return;
+    if (name === 'rotate') { startHum(); tone(540, .035, 'triangle', .026); }
+    if (name === 'mismatch') { startHum(); setHum(.38); tone(145, .11, 'sawtooth', .018); tone(108, .09, 'square', .012, .055); }
+    if (name === 'power') { startHum(); setHum(.68); tone(660, .08, 'sine', .02); tone(880, .11, 'sine', .022, .07); }
+    if (name === 'hint') { tone(620, .08, 'sine', .025); tone(930, .12, 'sine', .025, .08); }
+    if (name === 'complete') {
+      setHum(.18);
+      tone(523.25, .16, 'sine', .032);
+      tone(659.25, .16, 'sine', .032, .11);
+      tone(783.99, .24, 'sine', .035, .22);
+      tone(1046.5, .38, 'sine', .028, .36);
+    }
+  }
+
+  /* --- UI Event Bindings --- */
+  $('undoBtn').addEventListener('click', undoMove);
+  $('restartBtn').addEventListener('click', restart);
+  $('hintBtn').addEventListener('click', () => { if (!state.complete) { startHum(); $('hintOverlay').classList.add('show'); } });
+  $('hintStepBtn').addEventListener('click', progressiveHint);
+  $('revealBtn').addEventListener('click', revealSolution);
+  $('recoveryBtn').addEventListener('click', startRecovery);
+  $('hintClose').addEventListener('click', () => $('hintOverlay').classList.remove('show'));
+  $('recoveryExit').addEventListener('click', () => $('recoveryOverlay').classList.remove('show'));
+  $('recoveryNext').addEventListener('click', nextRecovery);
+  $('closeResultBtn').addEventListener('click', () => $('completeOverlay').classList.remove('show'));
+
+  $('continueBtn').addEventListener('click', () => {
+    $('completeOverlay').classList.remove('show');
+    if (gameMode === 'endless') {
+      if (testMode) endlessPuzzleNumber++;
+      else endlessPuzzleNumber = state.endlessLevel;
+      window.cmCurrentEndless = makeEndlessPuzzle(endlessPuzzleNumber);
+      restart();
+    } else if (testMode) {
+      if (currentLevel < 20) { currentLevel++; restart(); }
+      else openHub('campaign');
+    } else if (currentLevel < 20) {
+      currentLevel++;
+      restart();
+    } else {
+      gameMode = 'endless';
+      openHub('endless');
+    }
+  });
+
+  $('levelPill').addEventListener('click', () => openHub(gameMode === 'endless' ? 'endless' : 'campaign'));
+  $('hubClose').addEventListener('click', () => $('hubOverlay').classList.remove('show'));
+  document.querySelectorAll('[data-hub]').forEach(b => b.addEventListener('click', () => renderHub(b.dataset.hub)));
+
+  $('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('cm-sound', soundOn ? 'on' : 'off');
+    syncSoundButton();
+    if (soundOn) { sfx('hint'); startHum(); } else stopHum();
+  });
+
+  document.addEventListener('pointerdown', () => {
+    if (soundOn) {
+      startHum();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+  }, { once: true });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (humNodes) setHum(0); }
+    else if (soundOn) {
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (humNodes) setHum(state.powered.size > 1 ? 0.68 : 0.38);
+    }
+  });
+
+  /* --- Session Restoration --- */
+  function restoreSession() {
+    const s = savedSession;
+    if (!s || !Array.isArray(s.tiles) || !s.tiles.length) {
+      gameMode = 'campaign';
+      currentLevel = state.unlocked || 1;
+      restart();
+      return;
+    }
+    if (s.mode === 'endless' && s.puzzle) {
+      gameMode = 'endless';
+      endlessPuzzleNumber = Math.max(1, Number(s.endlessNumber) || state.endlessLevel);
+      puzzle = s.puzzle;
+      window.cmCurrentEndless = puzzle;
+    } else {
+      gameMode = 'campaign';
+      currentLevel = Math.max(1, Math.min(20, Number(s.level) || 1));
+      puzzle = LEVELS[currentLevel] || LEVELS[1];
+    }
+    const degStep = puzzle.hex ? 60 : 90;
+    state.tiles = s.tiles.map(t => ({ ...t, visDeg: t.rot * degStep }));
+    state.moves = Math.max(0, Number(s.moves) || 0);
+    state.hints = Math.max(0, Number(s.hints) || 0);
+    state.fullReveal = !!s.fullReveal;
+    state.complete = !!s.complete;
+    state.selected = null;
+    undoStack = [];
+    boardBuiltFor = '';
+
+    const result = evaluate();
+    state.powered = result.powered;
+    state.mismatches = result.mismatches;
+    state.faultTiles = result.faultTiles;
+    state.bulbsPowered = result.reachedBulbs.size;
+    render();
+
+    if (state.complete) {
+      $('modalStars').textContent = '★★★';
+      $('resMoves').textContent = state.moves;
+      $('resOptimal').textContent = puzzle.optimal;
+      $('resReward').textContent = 'Saved';
+      $('resultText').textContent = 'This circuit was already completed. Your progress and coins are saved.';
+      $('continueBtn').textContent = gameMode === 'endless'
+        ? 'Next Endless Circuit'
+        : currentLevel < 20 ? 'Next Level' : 'Open Endless Mode';
+      $('completeOverlay').classList.add('show');
+    } else {
+      update();
+    }
+  }
+
+  syncSoundButton();
+  load();
+  restoreSession();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
