@@ -1,33 +1,40 @@
-CIRCUIT MASTER — BUILD 0.7.0
+CIRCUIT MASTER — VERSION 1.0.0 (FULL RELEASE)
 
-FILES
-- index.html             Game interface, campaign puzzles, logic and synthesized audio
-- manifest.webmanifest   Installable PWA metadata
-- sw.js                  Offline app-shell caching
-- icon.svg               Vector app icon
-- icon-192.png           Android install icon
-- icon-512.png           High-resolution install icon
+DEPLOYMENT
+1. Extract this ZIP.
+2. Replace the existing project files in the root of your GitHub Pages repository.
+3. Keep the repository and Pages settings unchanged.
+4. Open the HTTPS site in Chrome, refresh, then launch the installed PWA.
+5. If an old build remains cached, close the app and all site tabs, then reopen.
 
-DEPLOY TO GITHUB PAGES
-1. Replace the existing project files in your GitHub repository root.
-2. Confirm GitHub Pages deploys from the main branch / root.
-3. Open the published HTTPS URL in Chrome on Android and refresh.
-4. If the old version remains, close all app tabs and reopen the installed app.
+GAME CONTENT
+- Complete 20-level handcrafted campaign with square and hexagonal milestone puzzles.
+- Advanced campaign levels introduce cross-junctions, fixed wires and damaged/blocked board cells.
+- Endless Circuit generates branching networks, with difficulty increasing through Easy, Medium, Hard and Expert tiers.
+- Endless special components: one-way diodes, toggle switches, charging capacitors and branching splitters.
+- Hexagonal Endless milestones recur every 10 circuits.
+- Multiple valid connections are accepted when every destination is powered and no live connection is mismatched.
+- Optimal rotation counts are calculated from the actual clockwise rotations required by the tile patterns.
 
-WHAT'S NEW IN 0.7.0
-- Campaign Levels 16–19 added, introducing four-way cross-junctions and increasingly complex multi-branch networks.
-- Level 20 added as the campaign's final hexagonal challenge, with four destinations and six-direction tile rotation.
-- Hexagonal finale uses a dedicated three-arm junction geometry while preserving the already-tested Level 10 component geometry.
-- Corrected optimal-move calculations for square cross tiles (they do not rotate into a different connection pattern).
-- Campaign unlock progression now extends through Level 20.
-- Campaign completion is recorded after Level 20. The next release will add Endless Circuit.
-- Testing mode remains available and now supports all built levels through Level 20. Test-mode completions do not grant coins, stars, best scores or campaign unlocks.
-- Existing campaign saves, coins, stars, best rotations, sound preference and testing-mode preference are preserved. If Level 15 was already cleared normally, Level 16 is automatically unlocked.
+PROGRESSION & REWARDS
+- Campaign stars, best rotations, sequential unlocking and a shared coin balance.
+- Progressive hints cost 50 coins each; full solution reveal costs 150 coins.
+- Hint use limits star ratings; full reveal completes the level with no stars or coin reward.
+- First-clear rewards: 100 / 80 / 50 coins for 3 / 2 / 1 stars. Score improvements award only the incremental difference.
+- One-time achievements award coins for campaign, no-hint, hex and Endless milestones.
+- One-time emergency recovery set: three component-logic mini-puzzles, 25 coins each.
+- Endless personal records: highest circuit, puzzles solved, rotations, stars and best rating.
 
-TEST MODE
-Open the campaign map and turn Testing mode ON. Any currently built level (1–20) can then be selected. Turn it OFF to return to normal sequential campaign restrictions.
+SETTINGS
+- Sound effects master toggle, separate ambient electrical hum toggle and optional haptic feedback.
+- Reset all local game progress is available in Settings.
 
-NOTES
-- Sound effects and the ambient electrical hum are generated locally. Audio starts after a user gesture, as required by mobile browser policies.
-- Progress is stored locally on this device. Uninstalling or clearing site data removes it.
-- No backend, accounts, ads, analytics, external dependencies or network calls are used by the game.
+TESTING MODE
+Open the top Campaign pill, choose Campaign, enable Testing mode, then select any campaign level. Testing mode also allows Endless Circuit to be launched before normal campaign completion. Test completions do not change campaign or Endless records, coins or rewards.
+
+SAVE DATA & OFFLINE
+- Existing V0.7.0 campaign coins, stars, best rotations, unlock progress, sound and testing-mode preferences are preserved. The current unfinished puzzle is now autosaved after each meaningful move and restored when the app reopens.
+- Endless progress, achievements, settings and the current unfinished puzzle state are stored locally on the device. Reopening the app restores the active board and its rotation/hint counts.
+- Open the site once while online to install the service worker and cache the app shell, then test offline.
+- No backend, accounts, APIs, analytics, advertisements, purchases or external libraries.
+- Uninstalling the PWA or clearing site data removes locally stored progress.
